@@ -1,0 +1,141 @@
+<title>Soren</title>
+<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on black, and the eye follows the pointer. Buttons switch between idle, listening, thinking, talking, error and power down.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* layout: one dark stage, mark centered, wordmark under it, controls at the bottom */
+:root{color-scheme:dark;--bg:#030304;--fg:#f4f6f8;--dim:#737982;--line:#23262b;
+--display:'Michroma',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+html,body{height:100%}
+body{touch-action:manipulation;background:radial-gradient(ellipse at 50% 38%,#0d0e11,var(--bg) 68%);background-color:var(--bg);color:var(--fg);font-family:var(--mono);box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+svg{width:min(100%,460px);height:auto;max-height:52vh;overflow:visible;filter:drop-shadow(0 0 5px #ffffff70) drop-shadow(0 0 22px #ffffff30)}
+svg path{fill:none;stroke:var(--fg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;mix-blend-mode:screen;background:radial-gradient(circle at 50% 38%,#ffffffb0,#ffffff38 45%,#ffffff14)}
+h1{margin:0;font:400 clamp(26px,7vw,42px)/1 var(--display);letter-spacing:.55em;text-indent:.55em;text-shadow:0 0 18px #ffffff60}
+#status{font-size:12px;color:var(--dim);letter-spacing:.18em;min-height:1.4em}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+button{background:transparent;color:var(--dim);border:1px solid var(--line);padding:9px 13px;font:12px var(--mono);letter-spacing:.08em;cursor:pointer;transition:.2s}
+button:hover{color:var(--fg);border-color:var(--dim)}
+button[aria-pressed=true]{color:var(--bg);background:var(--fg);border-color:var(--fg)}
+button:focus-visible,input:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
+label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);letter-spacing:.15em;width:min(100%,420px)}
+input[type=range]{flex:1;min-width:0;accent-color:#f4f6f8}
+</style>
+<div id="flash"></div>
+<svg viewBox="-230 -190 460 380" role="img" aria-label="Soren's eye">
+  <defs><clipPath id="in"><path d="M0 -137L107 0L0 137L-107 0Z"/></clipPath></defs>
+  <g id="all"><path id="L"/><path id="R"/><path id="OL"/><path id="OR"/><g id="fx"></g><g clip-path="url(#in)"><path id="eye"/></g></g>
+</svg>
+<h1 id="word">SOREN</h1>
+<div id="status" aria-live="polite"></div>
+<div class="row" id="btns">
+  <button data-s="boot">boot</button><button data-s="idle">idle</button><button data-s="listening">listening</button><button data-s="thinking">thinking</button><button data-s="talking">talking</button><button data-s="error">error</button><button data-s="off">power down</button>
+</div>
+<label>FRAME<input id="scrub" type="range" min="0" max="1000" value="0"></label>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=x=>Math.max(0,Math.min(1,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=x=>x*x*x*(x*(6*x-15)+10); // smootherstep
+const seg=(t,a,b)=>ease(clamp((t-a)/(b-a)));
+const DUR=5.2; // length of the boot, in seconds
+const msg={boot:'booting...',idle:'online',listening:'listening',thinking:'thinking',talking:'speaking',error:'something broke',off:'peace dude'};
+let state='boot', t=0, last=performance.now(), clock=0, scrubbing=false, open=0, spin=0;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){t=DUR;state='idle'}
+function set(s){state=s;scrubbing=false;clock=0;if(s=='boot'){t=0;open=0}}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>set(b.dataset.s));
+$('scrub').oninput=e=>{t=e.target.value/1000*DUR;scrubbing=true;state='boot'};
+const P=a=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+// where the eye wants to look: x and y from -1 to 1. later, the camera calls this with your face position
+let eyeW=0, nextGlance=0, gaze={x:0,y:0}, look={x:0,y:0}, lastLook=-1e9;
+function lookAt(x,y){gaze.x=Math.max(-1,Math.min(1,x));gaze.y=Math.max(-1,Math.min(1,y));lastLook=performance.now()}
+function follow(e){const r=document.querySelector('svg').getBoundingClientRect();
+  lookAt((e.clientX-r.left-r.width/2)/(r.width*.6),(e.clientY-r.top-r.height/2)/(r.height*.6))}
+addEventListener('pointermove',follow);addEventListener('pointerdown',follow);
+const polar=(x,a,len)=>[x+Math.cos(a)*len,Math.sin(a)*len];
+function draw(){
+  const grow=seg(t,0,1.05), split=seg(t,.7,2), join=seg(t,1.55,2.85), peel=seg(t,2.35,4), fold=seg(t,3.45,4.75);
+  const sx=Math.cos(spin); // 1 = facing you, 0 = edge on
+  for(const [id,d] of [['L',-1],['R',1]]){
+    // each half of the line is two lines stacked. they hinge open from the outer end
+    const tip=d*lerp(lerp(110*grow,125,split),105,join);
+    const len=lerp(lerp(110*grow,108,split),171,join);
+    const ang=lerp(.91*split,.91,join), inward=d<0?0:Math.PI;
+    const top=polar(tip,inward-(d<0?1:-1)*ang,len), bot=polar(tip,inward+(d<0?1:-1)*ang,len);
+    $(id).setAttribute('d',grow<.001?'':P([top,[tip,0],bot]));
+    // outer strokes: copies of the diamond's edges, swinging out around the side point
+    const up=lerp(ang,1.905,peel), dn=lerp(ang,1.98,peel);
+    const a=polar(tip,d<0?-up:-(Math.PI-up),lerp(len,122,peel)), z=polar(tip,d<0?dn:Math.PI-dn,lerp(len,151,peel));
+    const o=$('O'+id);
+    o.setAttribute('d',peel<.001?'':P([a,[tip,0],z]));
+  }
+  // the slit: copies of the diamond's two sides, folding in until they meet
+  const px=look.x*55*fold, py=look.y*48*fold, done=fold>.999;
+  let goal=0;
+  if(done){
+    if(state=='listening') goal=24+3*Math.sin(clock*2);
+    if(state=='talking') goal=8+34*Math.abs(Math.sin(clock*7)*Math.sin(clock*2.3+1));
+    if(state=='thinking') goal=10;
+  }
+  eyeW=lerp(eyeW,goal,.2); // ease between moods
+  const w=done?eyeW:lerp(105,0,fold);
+  const H=(135-Math.abs(py)*.55)*(done?open:1), k=done?2:1;
+  const shape=done
+    ? `M${px} ${py-H} Q${px-w*k} ${py} ${px} ${py+H} Q${px+w*k} ${py} ${px} ${py-H}Z`
+    : `M0 -135 L${-w} 0 L0 135 L${w} 0Z`;
+  $('eye').setAttribute('d',fold<.001||H<1?'':shape);
+  $('eye').style.fill=done&&w>1?'#f4f6f8':'none';
+  // one soft ring as the eye locks in
+  let fx='';
+  const u=(t-4.55)/.65;
+  if(u>0&&u<1){const r=1+1.3*(1-Math.pow(1-u,3));
+    fx=`<path d="M0 ${-135*r}L${105*r} 0L0 ${135*r}L${-105*r} 0Z" style="stroke-width:${3*(1-u)};opacity:${.7*(1-u)*(1-u)}"/>`}
+  $('fx').innerHTML=fx;
+  const g=state=='error'&&Math.random()<.3;
+  $('all').setAttribute('transform',(g?`translate(${Math.random()*24-12} ${Math.random()*8-4}) skewX(${Math.random()*14-7}) `:'')+`scale(${sx} 1)`);
+  $('all').style.opacity=g?.45:1;
+  $('word').style.opacity=seg(t,4.6,5.2);
+  $('word').style.transform=g?`translateX(${Math.random()*14-7}px)`:'';
+}
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function awaken(){
+  if(calm.matches)return;
+  $('flash').animate([{opacity:0},{opacity:1,offset:.12},{opacity:0}],{duration:1400,easing:'ease-out'});
+  const k=[{transform:'translate(0,0)'}];
+  for(let i=0;i<14;i++){const m=13*Math.pow(1-i/14,2);k.push({transform:`translate(${(Math.random()*2-1)*m}px,${(Math.random()*2-1)*m}px)`})}
+  k.push({transform:'translate(0,0)'});
+  for(const e of [document.querySelector('svg'),$('word')]) e.animate(k,{duration:750});
+}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+  if(!scrubbing){
+    if(state=='off'){ if(open>.01) open=lerp(open,0,.15); else t=Math.max(0,t-dt*1.6); }
+    else{
+      const before=t;
+      t=Math.min(DUR,t+dt*(state=='boot'?1:3));
+      if(before<4.55&&t>=4.55) awaken();
+      let target=1;
+      if(state=='idle'){const c=clock%4.5; if(c>4.25) target=1-Math.sin((c-4.25)/.25*Math.PI)}
+      open=state=='idle'&&clock>4?target:lerp(open,target,.18);
+      if(state=='boot'&&t>=DUR){state='idle';clock=0}
+    }
+    $('scrub').value=t/DUR*1000;
+  } else open=1;
+  if(now-lastLook>3500){
+    if(state!='idle'){gaze.x=gaze.y=0}
+    else if(now>nextGlance){
+      const center=Math.random()<.3, a=Math.random()*Math.PI*2, r=center?.1:.3+Math.random()*.5;
+      gaze.x=Math.cos(a)*r; gaze.y=Math.sin(a)*r*.65;
+      nextGlance=now+(Math.random()<.2?350+Math.random()*450:1400+Math.random()*2800);
+    }
+  }
+  const home=state=='off'||state=='boot';
+  const snap=1-Math.exp(-dt*11), drift=home?0:.018;
+  look.x=lerp(look.x,home?0:gaze.x+drift*Math.sin(now/730),snap);look.y=lerp(look.y,home?0:gaze.y+drift*Math.sin(now/910),snap);
+  if(state=='thinking') spin+=dt*2.2;
+  else if(spin){const home=Math.ceil(spin/(2*Math.PI)-.02)*2*Math.PI; spin=lerp(spin,home,1-Math.exp(-dt*6)); if(Math.abs(home-spin)<.005) spin=0;} // finish the turn
+  $('status').textContent=state=='off'&&t<=0?'offline':msg[state];
+  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==state));
+  draw();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>

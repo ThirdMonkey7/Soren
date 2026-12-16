@@ -1,0 +1,26 @@
+name = None
+
+
+def giveName():
+    name = (input("Not sure, who are you? "))
+    print(">>> You are " + name)
+    return name
+
+
+while True:
+    message = input("Terminal: ").strip().lower()
+
+    if message == "hello":
+         print(">>> whats up")
+    elif message == "who are you":
+         print(">>> the goat frfr")
+    elif message == "exit":
+         print(">>> peace dude")
+         break
+    elif message == "who am i":
+         if name != None:
+              print(">>> You are " + name)
+         else:
+              name = giveName()
+    else:
+          print("too stupid for that rn; i only know like four commands lowk </3")
