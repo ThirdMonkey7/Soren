@@ -1,5 +1,5 @@
 <title>Soren</title>
-<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on black, and the eye follows the pointer. Boots slowly or quickly, and can transfer to a second monitor by streaking off one side and arriving on the other. Buttons switch between idle, listening, thinking, talking, error and power down.">
+<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a dark lattice with drifting dust and rings that react to his mood, and the eye follows the pointer. Boots slowly or quickly, and can transfer to a second monitor by streaking off one side and arriving on the other. Buttons switch between idle, listening, thinking (the eye scans while small diamonds orbit), talking, error and power down.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=JetBrains+Mono:wght@400&display=swap">
 <style>
@@ -8,7 +8,11 @@
 --display:'Michroma',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 html,body{height:100%}
 html{overflow-x:hidden}
-body{touch-action:manipulation;background:radial-gradient(ellipse at 50% 38%,#0d0e11,var(--bg) 68%);background-color:var(--bg);color:var(--fg);font-family:var(--mono);box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--life,1);
+background-image:linear-gradient(45deg,#ffffff15 1px,transparent 1px),linear-gradient(-45deg,#ffffff15 1px,transparent 1px);background-size:64px 64px;
+-webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 40%,#000,transparent);mask-image:radial-gradient(ellipse 72% 62% at 50% 40%,#000,transparent)}
+body{touch-action:manipulation;background:radial-gradient(ellipse at 50% 36%,#0f131b,var(--bg) 72%);background-color:var(--bg);color:var(--fg);font-family:var(--mono);box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 svg{width:min(100%,460px);height:auto;max-height:52vh;overflow:visible;filter:drop-shadow(0 0 5px #ffffff70) drop-shadow(0 0 22px #ffffff30)}
 svg path{fill:none;stroke:var(--fg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;mix-blend-mode:screen;background:radial-gradient(circle at 50% 38%,#ffffffb0,#ffffff38 45%,#ffffff14)}
@@ -25,6 +29,7 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--fg);outline-off
 label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);letter-spacing:.15em;width:min(100%,420px)}
 input[type=range]{flex:1;min-width:0;accent-color:#f4f6f8}
 </style>
+<canvas id="bg" aria-hidden="true"></canvas>
 <div id="flash"></div>
 <svg viewBox="-230 -190 460 380" role="img" aria-label="Soren's eye">
   <defs><clipPath id="in"><path d="M0 -137L107 0L0 137L-107 0Z"/></clipPath></defs>
@@ -44,10 +49,11 @@ const ease=x=>x*x*x*(x*(6*x-15)+10); // smootherstep
 const seg=(t,a,b)=>ease(clamp((t-a)/(b-a)));
 const DUR=5.2; // length of the boot, in seconds
 const msg={boot:'booting...',quick:'booting...',transfer:'transferring...',idle:'online',listening:'listening',thinking:'thinking',talking:'speaking',error:'something broke',off:'peace dude'};
-let state='boot', t=0, last=performance.now(), clock=0, scrubbing=false, open=0, spin=0, xoff=0, streak=1, mon=1, xf=null, xfBoot=false;
+let state='boot', t=0, last=performance.now(), clock=0, scrubbing=false, open=0, think=0, orb=0, offT=0, xoff=0, streak=1, mon=1, xf=null, xfBoot=false;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){t=DUR;state='idle'}
 function set(s){
-  scrubbing=false;clock=0;xoff=0;streak=1;xf=null;xfBoot=false;
+  scrubbing=false;clock=0;offT=0;xoff=0;streak=1;xf=null;xfBoot=false;
+  if(s=='off'&&!calm.matches) ring(-1,.3,1.6); // one ring collapses inward as he goes down
   if(s=='boot'||s=='quick'){t=0;open=0}
   if(s=='transfer') xf={ph:0,at:0,dir:mon==1?1:-1}; // leave toward the next monitor
   state=s;
@@ -64,7 +70,6 @@ addEventListener('pointermove',follow);addEventListener('pointerdown',follow);
 const polar=(x,a,len)=>[x+Math.cos(a)*len,Math.sin(a)*len];
 function draw(){
   const grow=seg(t,0,1.05), split=seg(t,.7,2), join=seg(t,1.55,2.85), peel=seg(t,2.35,4), fold=seg(t,3.45,4.75);
-  const sx=Math.cos(spin); // 1 = facing you, 0 = edge on
   for(const [id,d] of [['L',-1],['R',1]]){
     // each half of the line is two lines stacked. they hinge open from the outer end
     const tip=d*lerp(lerp(110*grow,125,split),105,join);
@@ -84,7 +89,7 @@ function draw(){
   if(done){
     if(state=='listening') goal=24+3*Math.sin(clock*2);
     if(state=='talking') goal=8+34*Math.abs(Math.sin(clock*7)*Math.sin(clock*2.3+1));
-    if(state=='thinking') goal=10;
+    if(state=='thinking') goal=5+4*Math.abs(Math.sin(clock*5.3)); // narrow, pulsing, processing
   }
   eyeW=lerp(eyeW,goal,.2); // ease between moods
   const w=done?eyeW:lerp(105,0,fold);
@@ -99,16 +104,69 @@ function draw(){
   const u=(t-4.55)/.65;
   if(u>0&&u<1){const r=1+1.3*(1-Math.pow(1-u,3));
     fx=`<path d="M0 ${-135*r}L${105*r} 0L0 ${135*r}L${-105*r} 0Z" style="stroke-width:${3*(1-u)};opacity:${.7*(1-u)*(1-u)}"/>`}
+  if(think>.02){ // thinking: three small diamonds orbit on a tilted ellipse, with fading tails
+    for(let i=0;i<3;i++){
+      for(let j=0;j<9;j++){
+        const a=orb+i*2.0944-j*.11, ex=Math.cos(a)*205*think, ey=Math.sin(a)*72*think;
+        const ox=ex*Math.cos(-.35)-ey*Math.sin(-.35), oy=ex*Math.sin(-.35)+ey*Math.cos(-.35);
+        const front=(Math.sin(a)+1)/2, sz=(j?6.5-j*.55:10)*(.6+.6*front), al=(1-j/9)*(.3+.7*front)*think;
+        fx+=`<path d="M${ox.toFixed(1)} ${(oy-sz).toFixed(1)}L${(ox+sz*.78).toFixed(1)} ${oy.toFixed(1)}L${ox.toFixed(1)} ${(oy+sz).toFixed(1)}L${(ox-sz*.78).toFixed(1)} ${oy.toFixed(1)}Z" style="fill:#f4f6f8;stroke:none;opacity:${al.toFixed(2)}"/>`;
+      }
+    }
+  }
+  if(state=='off'){ // the line shrinks to a dot, then the dot fades
+    const da=t<=0?Math.max(0,1-offT/.9):clamp((.5-t)/.5);
+    if(da>.01) fx+=`<circle r="${(2+5*da).toFixed(1)}" fill="#fff" opacity="${da.toFixed(2)}"/>`;
+  }
   $('fx').innerHTML=fx;
-  const g=state=='error'&&Math.random()<.3;
-  $('all').setAttribute('transform',`translate(${xoff} 0) scale(${streak} 1) `+(g?`translate(${Math.random()*24-12} ${Math.random()*8-4}) skewX(${Math.random()*14-7}) `:'')+`scale(${sx} 1)`);
-  $('all').style.opacity=g?.45:1;
+  const g=state=='error'&&Math.random()<.3, fl=state=='off'&&clock<.22&&Math.random()<.45; // fl: power flicker
+  $('all').setAttribute('transform',`translate(${xoff} 0) scale(${streak} 1) `+(g?`translate(${Math.random()*24-12} ${Math.random()*8-4}) skewX(${Math.random()*14-7}) `:''));
+  $('all').style.opacity=(g||fl)?.45:1;
   $('word').style.opacity=seg(t,4.6,5.2);
   $('word').style.transform=g?`translateX(${Math.random()*14-7}px)`:'';
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
+// ---- background: a diamond lattice (css), drifting dust, and rings that echo the logo
+const cv=$('bg'), cx=cv.getContext('2d');
+let CW=0,CH=0,DPR=1,rings=[],nextRing=0,alive=1;
+function fit(){DPR=Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=CW*DPR;cv.height=CH*DPR}
+addEventListener('resize',fit);fit();
+const motes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*6.28}));
+function ring(dir,a,dur,u0){rings.push({dir,a,dur,u:u0||0})} // dir 1 goes out, -1 comes in
+function drawBg(now,dt){
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,CW,CH);
+  const r=document.querySelector('svg').getBoundingClientRect(), sc=r.width/460, X=r.left+r.width/2, Y=r.top+r.height/2;
+  alive=lerp(alive,(state=='off'&&t<=.02)?.2:1,1-Math.exp(-dt*3));
+  document.body.style.setProperty('--life',alive.toFixed(3));
+  const fold=seg(t,3.45,4.75), glow=(.07+.1*Math.min(1,eyeW/30)+.05*think)*fold*alive;
+  const gr=cx.createRadialGradient(X,Y,0,X,Y,420*sc);
+  gr.addColorStop(0,`rgba(150,180,255,${glow})`);gr.addColorStop(1,'rgba(150,180,255,0)');
+  cx.fillStyle=gr;cx.fillRect(0,0,CW,CH);
+  for(const m of motes){ // dust drifts up, and shifts a little against where the eye looks
+    if(!calm.matches){m.y-=dt*(.004+.012*m.z);if(m.y<-.02){m.y=1.02;m.x=Math.random()}}
+    const tw=.5+.5*Math.sin(now/1000*(.6+m.z)+m.p);
+    cx.fillStyle=`rgba(225,235,255,${(.05+.28*m.z*tw)*alive})`;
+    cx.beginPath();cx.arc(m.x*CW-look.x*16*m.z,m.y*CH-look.y*10*m.z,.5+1.1*m.z,0,6.283);cx.fill();
+  }
+  if(!calm.matches){ // rings follow his mood
+    const every={idle:5,listening:.9,thinking:.4,talking:.45}[state];
+    if(every&&now>nextRing){
+      ring(state=='listening'||state=='thinking'?-1:1,state=='talking'?.06+.1*Math.min(1,eyeW/30):state=='idle'?.07:.12,state=='idle'?4:2.2);
+      nextRing=now+every*1000;
+    }
+  }
+  cx.lineWidth=1.2;
+  for(const q of rings){
+    q.u+=dt/q.dur; if(q.u<=0||q.u>=1) continue;
+    const e=1-Math.pow(1-q.u,2), k=q.dir>0?lerp(1.15,5.5,e):lerp(5.5,1.15,e), h=135*sc*k, w=105*sc*k;
+    cx.strokeStyle=`rgba(225,236,255,${q.a*Math.sin(Math.PI*q.u)*alive})`;
+    cx.beginPath();cx.moveTo(X,Y-h);cx.lineTo(X+w,Y);cx.lineTo(X,Y+h);cx.lineTo(X-w,Y);cx.closePath();cx.stroke();
+  }
+  rings=rings.filter(q=>q.u<1);
+}
 function awaken(soft){
   if(calm.matches)return;
+  ring(1,soft?.18:.45,soft?1.6:2.4); if(!soft){ring(1,.28,3.2,-.15);ring(1,.18,4,-.3)}
   $('flash').animate([{opacity:0},{opacity:soft?.45:1,offset:.12},{opacity:0}],{duration:soft?600:1400,easing:'ease-out'});
   const k=[{transform:'translate(0,0)'}];
   for(let i=0;i<14;i++){const m=(soft?6:13)*Math.pow(1-i/14,2);k.push({transform:`translate(${(Math.random()*2-1)*m}px,${(Math.random()*2-1)*m}px)`})}
@@ -122,9 +180,9 @@ function stepTransfer(dt){
   const edge=calm.matches?0:(innerWidth/2+260)/(W/460);
   const LINE=.69; // the moment in the boot where it is still a flat line
   if(x.ph==0){
-    open=lerp(open,0,.3);
-    if(open<.02) t=Math.max(LINE,t-dt*4.2);
-    if(open<.02&&t<=LINE){x.ph=1;x.at=0}
+    open=lerp(open,1,.25);
+    t=Math.max(LINE,t-dt*3.6);
+    if(t<=LINE){x.ph=1;x.at=0}
   }else if(x.ph==1){
     const u=clamp(x.at/.5), e=u*u*u;
     xoff=x.dir*edge*e; streak=1+2.4*e;
@@ -141,7 +199,7 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
   if(!scrubbing){
     if(state=='transfer') stepTransfer(dt);
-    else if(state=='off'){ if(open>.01) open=lerp(open,0,.15); else t=Math.max(0,t-dt*1.6); }
+    else if(state=='off'){ open=lerp(open,1,.2); t=Math.max(0,t-dt*2.3); if(t<=0) offT+=dt; } // the boot, played backwards
     else{
       const before=t;
       t=Math.min(DUR,t+dt*(state=='boot'?1:state=='quick'?3.2:3));
@@ -163,16 +221,19 @@ function frame(now){
   }
   const home=state=='off'||state=='boot'||state=='quick'||state=='transfer';
   const snap=1-Math.exp(-dt*11), drift=home?0:.018;
-  look.x=lerp(look.x,home?0:gaze.x+drift*Math.sin(now/730),snap);look.y=lerp(look.y,home?0:gaze.y+drift*Math.sin(now/910),snap);
-  if(state=='thinking') spin+=dt*2.2;
-  else if(spin){const home=Math.ceil(spin/(2*Math.PI)-.02)*2*Math.PI; spin=lerp(spin,home,1-Math.exp(-dt*6)); if(Math.abs(home-spin)<.005) spin=0;} // finish the turn
+  const scan=state=='thinking';
+  const tx=home?0:scan?.9*Math.sin(clock*2.1):gaze.x+drift*Math.sin(now/730);
+  const ty=home?0:scan?.28*Math.sin(clock*3.7+1):gaze.y+drift*Math.sin(now/910);
+  look.x=lerp(look.x,tx,snap);look.y=lerp(look.y,ty,snap);
+  think=lerp(think,state=='thinking'?1:0,1-Math.exp(-dt*4)); orb+=dt*(calm.matches?0:1.1+2.6*think);
   let st=msg[state]; if(state=='off'&&t<=0) st='offline';
   if(state=='transfer'&&xf) st=xf.ph<2?`monitor ${mon} > ${mon==1?2:1}`:`monitor ${mon}`;
   else if(state=='quick'&&xfBoot) st=`monitor ${mon} online`;
+  if(state=='thinking'){const n=1+Math.floor(clock*2.5)%3; st='thinking'+'.'.repeat(n)+String.fromCharCode(160).repeat(3-n)}
   $('status').textContent=st;
   document.querySelectorAll('#mons i').forEach((e,i)=>e.classList.toggle('on',i==mon-1));
   document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==state));
-  draw();requestAnimationFrame(frame);
+  draw();drawBg(now,dt);requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>
