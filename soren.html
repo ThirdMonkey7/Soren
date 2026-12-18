@@ -1,5 +1,5 @@
 <title>Soren</title>
-<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a dark lattice with drifting dust and rings that react to his mood, and the eye follows the pointer. Boots slowly or quickly, and can transfer to a second monitor by streaking off one side and arriving on the other. Buttons switch between idle, listening, thinking (the eye scans while small diamonds orbit), talking, error and power down.">
+<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a dark lattice with drifting dust and rings that react to his mood, and the eye follows the pointer. Boots slowly or quickly, and can transfer to a second monitor by streaking off one side and arriving on the other. Buttons switch between idle, listening, thinking (the eye scans while small diamonds orbit), talking, error and power down. A text box lets you ask him something: an answer panel slides out to his side, he shifts over to make room, and they swap sides on each new question. No voice yet, and his answers are a stand-in brain, not a real connection to Claude.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=JetBrains+Mono:wght@400&display=swap">
 <style>
@@ -27,10 +27,29 @@ button:hover{color:var(--fg);border-color:var(--dim)}
 button[aria-pressed=true]{color:var(--bg);background:var(--fg);border-color:var(--fg)}
 button:focus-visible,input:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
 label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);letter-spacing:.15em;width:min(100%,420px)}
+#convo{display:flex;align-items:center;justify-content:center;gap:28px;width:100%;max-width:900px}
+@media (max-width:700px){#convo{flex-direction:column;gap:18px}}
+#stage{display:flex;flex-direction:column;align-items:center;gap:22px;flex:0 0 auto;min-width:0}
+#panel{flex:0 0 0;min-width:0;max-width:min(380px,86vw);overflow:hidden;opacity:0;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:#ffffff08;box-sizing:border-box;
+  transition:flex-basis .55s cubic-bezier(.3,.9,.4,1),opacity .4s,padding .55s}
+#panel.show{flex-basis:min(380px,86vw);opacity:1;padding:16px 18px}
+#panel b{display:block;font-size:10px;letter-spacing:.2em;color:var(--dim);margin-bottom:8px}
+#panel #qtext{font-size:12px;color:var(--dim);margin-bottom:10px;line-height:1.5}
+#panel #atext{font-size:13px;line-height:1.6;min-height:4.8em}
+#panel #atext::after{content:'';display:inline-block;width:.5em;height:1em;vertical-align:-.15em;background:var(--fg);margin-left:2px;animation:blink 1s step-end infinite}
+#panel.done #atext::after{display:none}
+@keyframes blink{50%{opacity:0}}
+#askForm{display:flex;gap:8px;width:min(620px,92vw)}
+#askForm input{flex:1;min-width:0;background:transparent;border:1px solid var(--line);color:var(--fg);padding:9px 12px;font:12px var(--mono);border-radius:6px}
+#askForm input::placeholder{color:var(--dim)}
+#askForm button{border-radius:6px}
+#askForm button:disabled{opacity:.4;cursor:default}
 input[type=range]{flex:1;min-width:0;accent-color:#f4f6f8}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="flash"></div>
+<div id="convo">
+<div id="stage">
 <svg viewBox="-230 -190 460 380" role="img" aria-label="Soren's eye">
   <defs><clipPath id="in"><path d="M0 -137L107 0L0 137L-107 0Z"/></clipPath></defs>
   <g id="all"><path id="L"/><path id="R"/><path id="OL"/><path id="OR"/><g id="fx"></g><g clip-path="url(#in)"><path id="eye"/></g></g>
@@ -38,6 +57,17 @@ input[type=range]{flex:1;min-width:0;accent-color:#f4f6f8}
 <h1 id="word">SOREN</h1>
 <div id="status" aria-live="polite"></div>
 <div id="mons" aria-hidden="true"><i class="on"></i><i></i></div>
+</div>
+<div id="panel" aria-live="polite">
+  <b>YOU ASKED</b>
+  <div id="qtext"></div>
+  <div id="atext"></div>
+</div>
+</div>
+<form id="askForm">
+  <input id="askInput" type="text" placeholder="ask soren something" autocomplete="off">
+  <button id="askBtn" type="submit">ask</button>
+</form>
 <div class="row" id="btns">
   <button data-s="boot">boot</button><button data-s="quick">quick boot</button><button data-s="transfer">transfer</button><button data-s="idle">idle</button><button data-s="listening">listening</button><button data-s="thinking">thinking</button><button data-s="talking">talking</button><button data-s="error">error</button><button data-s="off">power down</button>
 </div>
@@ -195,6 +225,72 @@ function stepTransfer(dt){
     if(u>=1){xoff=0;streak=1;state='quick';xf=null;xfBoot=true;t=LINE;open=0;clock=0}
   }
 }
+// ---- the text conversation: a stand-in brain for now (see BACKEND below), a typewriter reveal, and a side-swapping panel
+const BACKEND=null; // later: 'http://localhost:8787/ask' once you have a local server holding your API key
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function brain(q){
+  if(BACKEND){
+    try{
+      const r=await fetch(BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:q})});
+      if(r.ok){const j=await r.json();return j.reply||'...'}
+    }catch(e){/* no local server running yet: fall through to the stand-in */}
+  }
+  await sleep(500+Math.random()*900);
+  return canned(q);
+}
+function canned(q){
+  const m=q.toLowerCase();
+  if(!m.trim()) return "say something lol";
+  if(/\b(hi|hello|hey|yo)\b/.test(m)) return "yo. still just a stand-in brain in here, but the wiring works.";
+  if(/who are you|what are you/.test(m)) return "soren. not really online yet — butchie's still writing my actual brain.";
+  if(/your name/.test(m)) return "soren. S.O.R.E.N., if you want the long version.";
+  if(/joke/.test(m)) return "i'd tell you one, but my sense of humor isn't plugged in yet.";
+  if(/thank/.test(m)) return "np.";
+  const mm=m.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+  if(mm){const a=+mm[1],b=+mm[3],op=mm[2],r={'+':a+b,'-':a-b,'*':a*b,'/':a/b}[op];return `${mm[1]} ${op} ${mm[3]} = ${r}`}
+  const stock=["still just a placeholder in here, but the wiring works.","that's above my current pay grade — no real brain yet.","butchie hasn't hooked me up to claude for real. soon though.","i heard you. i just can't actually think about it yet."];
+  return stock[Math.floor(Math.random()*stock.length)];
+}
+async function typeInto(el,text,myGen){
+  el.textContent='';
+  for(let i=0;i<text.length;i++){
+    if(myGen!==gen) return;
+    el.textContent+=text[i];
+    await sleep(14+Math.random()*22);
+  }
+}
+let gen=0, panelShown=false, swapped=false;
+const stageEl=$('stage'), panelEl=$('panel'), askForm=$('askForm'), askInput=$('askInput'), askBtn=$('askBtn'), qEl=$('qtext'), aEl=$('atext');
+function doSwap(){
+  const els=[stageEl,panelEl];
+  const first=els.map(e=>e.getBoundingClientRect());
+  swapped=!swapped;
+  stageEl.style.order=swapped?'2':'0'; panelEl.style.order=swapped?'0':'2';
+  if(calm.matches) return;
+  const last=els.map(e=>e.getBoundingClientRect());
+  els.forEach((e,i)=>{
+    const dx=first[i].left-last[i].left, dy=first[i].top-last[i].top;
+    if(Math.abs(dx)<1&&Math.abs(dy)<1) return;
+    e.style.transition='none'; e.style.transform=`translate(${dx}px,${dy}px)`;
+    requestAnimationFrame(()=>{e.style.transition='transform .55s cubic-bezier(.3,.9,.4,1)';e.style.transform=''});
+  });
+}
+askForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=askInput.value.trim(); if(!q) return;
+  askInput.value=''; askBtn.disabled=true;
+  qEl.textContent=q; panelEl.classList.remove('done');
+  if(!panelShown){panelShown=true;panelEl.classList.add('show')} else doSwap();
+  const myGen=++gen;
+  set('thinking');
+  const reply=await brain(q);
+  if(myGen!==gen) return;
+  set('talking');
+  await typeInto(aEl,reply,myGen);
+  if(myGen!==gen) return;
+  panelEl.classList.add('done'); askBtn.disabled=false;
+  setTimeout(()=>{if(myGen===gen&&state=='talking') set('idle')},450);
+});
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
   if(!scrubbing){
