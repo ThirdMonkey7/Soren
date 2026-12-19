@@ -8,7 +8,7 @@ SYSTEM = "You are Soren, a witty, slightly sassy personal AI assistant. Keep rep
 if PROVIDER == "groq":
     from groq import Groq
     client = Groq()  # reads GROQ_API_KEY from the environment
-    MODEL = "llama-3.1-8b-instant"  # fast and free; see console.groq.com/docs/models for the current list
+    MODEL = "openai/gpt-oss-20b"  # fast and free; see console.groq.com/docs/models for the current list
 else:
     from anthropic import Anthropic
     client = Anthropic()  # reads ANTHROPIC_API_KEY from the environment
