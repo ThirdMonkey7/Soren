@@ -1,5 +1,6 @@
 <title>Soren</title>
-<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a dark lattice with drifting dust and rings that react to his mood, and the eye follows the pointer. Boots slowly or quickly, and can transfer to a second monitor by streaking off one side and arriving on the other. Buttons switch between idle, listening, thinking (the eye scans while small diamonds orbit), talking, error and power down. A text box lets you ask him something: an answer panel slides out to his side, he shifts over to make room, and they swap sides on each new question. No voice yet, and his answers are a stand-in brain, not a real connection to Claude.">
+<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a dark lattice with drifting dust and rings that react to his mood, and the eye follows the pointer. Boots slowly or quickly, and can transfer to a second monitor by streaking off one side and arriving on the other. Buttons switch between idle, listening, thinking (the eye scans while small diamonds orbit), talking, error and power down. A text box lets you ask him something: an answer panel slides out to his side, he shifts over to make room, and they swap sides on each new question, and he speaks the answer out loud. Wired to a real brain through a local server; without one running, he falls back to a stand-in brain so the page still works on its own.">
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=JetBrains+Mono:wght@400&display=swap">
 <style>
@@ -83,6 +84,7 @@ let state='boot', t=0, last=performance.now(), clock=0, scrubbing=false, open=0,
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){t=DUR;state='idle'}
 function set(s){
   scrubbing=false;clock=0;offT=0;xoff=0;streak=1;xf=null;xfBoot=false;
+  if((s=='off'||s=='boot'||s=='transfer')&&window.speechSynthesis) speechSynthesis.cancel(); // don't keep talking mid-shutdown
   if(s=='off'&&!calm.matches) ring(-1,.3,1.6); // one ring collapses inward as he goes down
   if(s=='boot'||s=='quick'){t=0;open=0}
   if(s=='transfer') xf={ph:0,at:0,dir:mon==1?1:-1}; // leave toward the next monitor
@@ -226,7 +228,7 @@ function stepTransfer(dt){
   }
 }
 // ---- the text conversation: a stand-in brain for now (see BACKEND below), a typewriter reveal, and a side-swapping panel
-const BACKEND=null; // later: 'http://localhost:8787/ask' once you have a local server holding your API key
+const BACKEND='http://localhost:8787/ask'; // your local server. if it's not running, he quietly falls back to the stand-in brain below
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 async function brain(q){
   if(BACKEND){
@@ -275,6 +277,15 @@ function doSwap(){
     requestAnimationFrame(()=>{e.style.transition='transform .55s cubic-bezier(.3,.9,.4,1)';e.style.transform=''});
   });
 }
+// speaking out loud: the browser's own voice, built in, no key or install needed
+const synth=window.speechSynthesis;
+function speak(text){
+  if(!synth) return; // some browsers (or a locked-down one) just won't have this
+  synth.cancel(); // stop anything he was already saying
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=1.03; u.pitch=.82; // a touch lower and quicker than the default voice
+  synth.speak(u);
+}
 askForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const q=askInput.value.trim(); if(!q) return;
@@ -285,7 +296,7 @@ askForm.addEventListener('submit',async e=>{
   set('thinking');
   const reply=await brain(q);
   if(myGen!==gen) return;
-  set('talking');
+  set('talking'); speak(reply);
   await typeInto(aEl,reply,myGen);
   if(myGen!==gen) return;
   panelEl.classList.add('done'); askBtn.disabled=false;
