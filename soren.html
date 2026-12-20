@@ -40,11 +40,12 @@ label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);l
 #panel #atext::after{content:'';display:inline-block;width:.5em;height:1em;vertical-align:-.15em;background:var(--fg);margin-left:2px;animation:blink 1s step-end infinite}
 #panel.done #atext::after{display:none}
 @keyframes blink{50%{opacity:0}}
-#askForm{display:flex;gap:8px;width:min(620px,92vw)}
-#askForm input{flex:1;min-width:0;background:transparent;border:1px solid var(--line);color:var(--fg);padding:9px 12px;font:12px var(--mono);border-radius:6px}
+#askForm{display:flex;gap:8px;width:min(620px,92vw);flex-wrap:wrap}
+#askForm input[type=text]{flex:1;min-width:120px;background:transparent;border:1px solid var(--line);color:var(--fg);padding:9px 12px;font:12px var(--mono);border-radius:6px}
 #askForm input::placeholder{color:var(--dim)}
 #askForm button{border-radius:6px}
-#askForm button:disabled{opacity:.4;cursor:default}
+#askForm button:disabled,#askForm input:disabled{opacity:.4;cursor:default}
+#voiceSel{background:#030304;border:1px solid var(--line);color:var(--dim);padding:9px 8px;font:11px var(--mono);border-radius:6px;max-width:150px}
 input[type=range]{flex:1;min-width:0;accent-color:#f4f6f8}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -67,6 +68,7 @@ input[type=range]{flex:1;min-width:0;accent-color:#f4f6f8}
 </div>
 <form id="askForm">
   <input id="askInput" type="text" placeholder="ask soren something" autocomplete="off">
+  <select id="voiceSel" title="his voice"><option value="">default voice</option></select>
   <button id="askBtn" type="submit">ask</button>
 </form>
 <div class="row" id="btns">
@@ -230,10 +232,12 @@ function stepTransfer(dt){
 // ---- the text conversation: a stand-in brain for now (see BACKEND below), a typewriter reveal, and a side-swapping panel
 const BACKEND='http://localhost:8787/ask'; // your local server. if it's not running, he quietly falls back to the stand-in brain below
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
-async function brain(q){
+let history=[]; // the whole conversation so far: [{role:'user'|'assistant', content:'...'}, ...]
+async function brain(history){
+  const q=history[history.length-1].content;
   if(BACKEND){
     try{
-      const r=await fetch(BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:q})});
+      const r=await fetch(BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history})});
       if(r.ok){const j=await r.json();return j.reply||'...'}
     }catch(e){/* no local server running yet: fall through to the stand-in */}
   }
@@ -278,28 +282,45 @@ function doSwap(){
   });
 }
 // speaking out loud: the browser's own voice, built in, no key or install needed
-const synth=window.speechSynthesis;
+const synth=window.speechSynthesis, voiceSel=$('voiceSel');
+let voices=[], chosenVoice=null;
+function loadVoices(){
+  voices=synth?synth.getVoices():[];
+  if(!voices.length) return;
+  voiceSel.innerHTML='<option value="">default voice</option>'+voices.map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
+  let saved=null; try{saved=localStorage.getItem('sorenVoice')}catch(e){}
+  if(saved){const idx=voices.findIndex(v=>v.name==saved); if(idx>=0){voiceSel.value=idx;chosenVoice=voices[idx]}}
+}
+if(synth){synth.onvoiceschanged=loadVoices; loadVoices()} else voiceSel.style.display='none';
+voiceSel.onchange=()=>{
+  chosenVoice=voiceSel.value===''?null:voices[voiceSel.value];
+  try{localStorage.setItem('sorenVoice',chosenVoice?chosenVoice.name:'')}catch(e){}
+};
 function speak(text){
   if(!synth) return; // some browsers (or a locked-down one) just won't have this
   synth.cancel(); // stop anything he was already saying
   const u=new SpeechSynthesisUtterance(text);
   u.rate=1.03; u.pitch=.82; // a touch lower and quicker than the default voice
+  if(chosenVoice) u.voice=chosenVoice;
   synth.speak(u);
 }
 askForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  const q=askInput.value.trim(); if(!q) return;
-  askInput.value=''; askBtn.disabled=true;
+  const q=askInput.value.trim(); if(!q||askBtn.disabled) return; // the disabled check stops a stray Enter from firing a second question on top of the first
+  askInput.value=''; askBtn.disabled=true; askInput.disabled=true;
   qEl.textContent=q; panelEl.classList.remove('done');
   if(!panelShown){panelShown=true;panelEl.classList.add('show')} else doSwap();
   const myGen=++gen;
+  history.push({role:'user',content:q});
   set('thinking');
-  const reply=await brain(q);
+  const reply=await brain(history);
   if(myGen!==gen) return;
+  history.push({role:'assistant',content:reply});
+  if(history.length>20) history=history.slice(-20); // keep roughly the last 10 exchanges
   set('talking'); speak(reply);
   await typeInto(aEl,reply,myGen);
   if(myGen!==gen) return;
-  panelEl.classList.add('done'); askBtn.disabled=false;
+  panelEl.classList.add('done'); askBtn.disabled=false; askInput.disabled=false; askInput.focus();
   setTimeout(()=>{if(myGen===gen&&state=='talking') set('idle')},450);
 });
 function frame(now){
