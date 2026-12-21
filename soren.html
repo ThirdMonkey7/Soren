@@ -1,5 +1,5 @@
 <title>Soren</title>
-<meta name="claude:search" content="Animated AI assistant character named Soren: a line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a mood-tinted dark lattice with drifting dust, rings, a layered boot sound, and a soft background hum. He glances around on his own rather than tracking the cursor, and blinks. A text box lets you ask him something: an answer panel slides out, and he speaks the reply out loud (ElevenLabs voice through a local server, or the browser's own voice as a fallback) right as the text types in. After the first question he shrinks to a corner and a dashboard boots up around him — clock, calendar, system meters, an activity graph, a spinning wireframe globe, agenda and inbox placeholders. A hidden, rare flash of Caesar-cipher text sometimes appears briefly in a corner.">
+<meta name="claude:search" content="Animated AI assistant character named Soren: a line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a mood-tinted dark lattice with drifting dust, rings, a layered boot sound, and a soft background hum. He glances around on his own rather than tracking the cursor, and blinks. A text box lets you ask him something: an answer panel slides out, and he speaks the reply out loud (ElevenLabs voice through a local server, or the browser's own voice as a fallback) right as the text types in. After the first question he shrinks to a corner and a dashboard boots up around him — clock, calendar, system meters, an activity graph, a spinning holographic globe, agenda and inbox placeholders. A hidden, rare flash of Caesar-cipher text sometimes appears briefly in a corner.">
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=JetBrains+Mono:wght@400&display=swap">
@@ -36,13 +36,24 @@ label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);l
 #askForm button{border-radius:6px}
 #askForm button:disabled,#askForm input:disabled{opacity:.4;cursor:default}
 #cipher{position:fixed;font:10px var(--mono);color:var(--dim);opacity:0;pointer-events:none;z-index:4;letter-spacing:.06em;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* ---- HUD texture: faint scanline sweep + corner brackets, layered on top of everything once the dashboard is up */
+#scan{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen;
+background:repeating-linear-gradient(0deg,#9fe7ff0d 0px,#9fe7ff0d 1px,transparent 2px,transparent 3px),
+linear-gradient(180deg,transparent 0%,#bdf0ff22 50%,transparent 100%);background-size:100% 100%,100% 240%;
+background-position:0 0,0 -70%;animation:scanSweep 7s linear infinite;transition:opacity 1s}
+body.dashboard #scan{opacity:1}
+@keyframes scanSweep{to{background-position:0 0,0 170%}}
+.card::before,.card::after,.hero #qtext,.hero{box-sizing:border-box}
+.card{box-shadow:inset 0 0 0 1px #ffffff05}
+.card::before{content:'';position:absolute;top:4px;left:4px;width:9px;height:9px;border-top:1px solid #8fe3ff80;border-left:1px solid #8fe3ff80;pointer-events:none}
+.card::after{content:'';position:absolute;bottom:4px;right:4px;width:9px;height:9px;border-bottom:1px solid #8fe3ff80;border-right:1px solid #8fe3ff80;pointer-events:none}
 /* ---- dashboard layout: Soren stays in a fixed left rail; the dashboard fills the remaining viewport */
 body.dashboard{align-items:stretch;justify-content:stretch;padding:0;overflow:hidden}
 #app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;width:100%;max-width:1400px;transition:gap .6s}
 #left{display:contents}
 #dash{display:none}
 body.dashboard #app{position:fixed;inset:0;display:block;width:100vw;height:100vh;max-width:none;margin:0;padding:0;overflow:hidden}
-body.dashboard #left{position:absolute;inset:0 auto 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:220px;height:100%;padding:14px;box-sizing:border-box;border-right:1px solid var(--line);background:#00000030;overflow:hidden}
+body.dashboard #left{position:absolute;inset:0 auto 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:220px;height:100%;padding:14px;box-sizing:border-box;border-right:1px solid #51e8ff2e;background:linear-gradient(180deg,#00141e30,#00000040);overflow:hidden}
 body.dashboard #convo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;max-width:none;min-width:0}
 body.dashboard #stage{gap:12px;width:100%;min-width:0}
 body.dashboard svg{max-height:20vh;width:min(100%,150px);transition:max-height .6s,width .6s}
@@ -61,8 +72,8 @@ body.dashboard #dash{position:absolute;left:220px;right:0;top:0;bottom:0;display
   body.dashboard #askForm{gap:4px}
   body.dashboard #askForm button{padding:8px 9px}
 }
-.card{border:1px solid var(--line);border-radius:8px;background:#ffffff06;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-width:0;min-height:0;position:relative}
-.card b{font-size:9px;letter-spacing:.2em;color:var(--dim);flex:0 0 auto}
+.card{border:1px solid #2c4452;border-radius:8px;background:linear-gradient(165deg,#0c1822cc,#060c12e6);padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-width:0;min-height:0;position:relative}
+.card b{font-size:9px;letter-spacing:.2em;color:#6fc3dc;flex:0 0 auto}
 .card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:hidden;font-size:11px;color:var(--fg)}
 .card ul li{display:flex;gap:7px;color:var(--dim)}
 .card ul li span{color:var(--fg)}
@@ -84,52 +95,55 @@ body.dashboard #dash{position:absolute;left:220px;right:0;top:0;bottom:0;display
 .w-notes{grid-column:span 2;grid-row:span 2}
 .w-news{grid-column:span 4;grid-row:span 1}
 .w-github{grid-column:span 4;grid-row:span 1}
-#clk{font:400 22px/1 var(--mono);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#clk{font:400 22px/1 var(--mono);letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#dff6ff;text-shadow:0 0 10px #4fd7ff60}
 #clkdate{font-size:10px;color:var(--dim);letter-spacing:.1em}
 @media (max-height:760px){.card{padding:7px 9px;gap:4px}.card ul{gap:3px;font-size:10px}#clk{font-size:19px}.hero #atext{font-size:12px;line-height:1.5}}
 @media (max-width:1100px){.hero{grid-column:span 6;grid-row:span 3}.w-globe{grid-column:span 3;grid-row:span 2}.w-graph{grid-column:span 3;grid-row:span 1}.w-sys,.w-stocks,.w-mail{grid-column:span 3;grid-row:span 2}.w-clock,.w-docs{grid-column:span 2;grid-row:span 1}.w-cal,.w-agenda,.w-notes{grid-column:span 2;grid-row:span 2}.w-news,.w-github{grid-column:span 3;grid-row:span 1}}
 @media (max-width:700px){body.dashboard #dash{grid-template-rows:repeat(20,minmax(64px,1fr));overflow-y:auto}.hero{grid-column:span 4;grid-row:span 3}.w-globe{grid-column:span 2;grid-row:span 3}.w-graph,.w-sys,.w-stocks,.w-mail{grid-column:span 2;grid-row:span 2}.w-clock,.w-cal,.w-agenda,.w-docs,.w-notes,.w-news,.w-github{grid-column:span 2;grid-row:span 1}}
 #cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:9px;text-align:center;color:var(--dim)}
 #cal i{font-style:normal;padding:2px 0;border-radius:3px}
-#cal i.today{background:var(--fg);color:var(--bg);font-weight:600}
+#cal i.today{background:#4fd7ff;color:#02141c;font-weight:600;box-shadow:0 0 8px #4fd7ff80}
 .meter{display:flex;flex-direction:column;gap:3px}
 .meter b{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.08em;color:var(--dim)}
-.meter i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative;font-style:normal}
-.meter i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--v,0%);background:var(--fg);opacity:.8;transition:width .4s}
+.meter i{display:block;height:4px;border-radius:2px;background:#0e1b22;overflow:hidden;position:relative;font-style:normal;box-shadow:inset 0 0 0 1px #2c4452}
+.meter i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--v,0%);background:linear-gradient(90deg,#1fb8e8,#9ff3ff);box-shadow:0 0 6px #4fd7ffa0;opacity:.95;transition:width .4s}
 #graph{width:100%;height:100%;flex:1;min-height:0}
 .globe-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;overflow:hidden}
-.earth-globe{width:min(88%,min(34vh,300px));height:auto;max-height:90%;overflow:visible;filter:drop-shadow(0 0 18px #2c9fd955)}
-.continent{fill:url(#land);stroke:#b1d9ad;stroke-opacity:.38;stroke-width:1.2}
-.earth-grid{fill:none;stroke:#9bdcff;stroke-opacity:.18;stroke-width:1}
+.earth-globe{width:min(88%,min(34vh,300px));height:auto;max-height:90%;overflow:visible;filter:drop-shadow(0 0 20px #39d2ff60)}
+.continent{fill:#2fd8ff;fill-opacity:.16;stroke:#9ff0ff;stroke-opacity:.75;stroke-width:1.1}
+.earth-grid{fill:none;stroke:#6fe3ff;stroke-opacity:.3;stroke-width:1}
 .earth-map{transform-origin:160px 160px;animation:earthRotate 48s linear infinite}
 .earth-scan{transform-origin:160px 160px;animation:earthOrbit 9s linear infinite}
+.earth-flicker{animation:earthFlicker 5.3s ease-in-out infinite}
 @keyframes earthRotate{to{transform:rotate(360deg)}}
 @keyframes earthOrbit{to{transform:rotate(360deg)}}
-.earth-readout{position:absolute;bottom:3px;left:4px;right:4px;display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;color:#7caec5;font-size:7px;letter-spacing:.08em;opacity:.8}
+@keyframes earthFlicker{0%,100%{opacity:1}3%{opacity:.82}6%{opacity:1}47%{opacity:1}50%{opacity:.88}52%{opacity:1}}
+.earth-readout{position:absolute;bottom:3px;left:4px;right:4px;display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;color:#7fe3ff;font-size:7px;letter-spacing:.08em;opacity:.85}
 .ticker-wrap{overflow:hidden;white-space:nowrap;flex:1;position:relative;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .ticker{display:inline-block;padding-left:100%;animation:tick 22s linear infinite;font-size:11px;color:var(--dim)}
-.ticker span{color:var(--fg);margin:0 1.4em}
+.ticker span{color:#7fe3ff;margin:0 1.4em}
 @keyframes tick{to{transform:translateX(-100%)}}
 .heat{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;flex:1}
-.heat i{display:block;padding-top:100%;border-radius:2px;background:var(--fg);font-style:normal;animation:flick 3.6s ease-in-out infinite}
+.heat i{display:block;padding-top:100%;border-radius:2px;background:#4fd7ff;font-style:normal;animation:flick 3.6s ease-in-out infinite}
 .heat i:nth-child(3n){animation-delay:.4s}.heat i:nth-child(4n){animation-delay:.9s}.heat i:nth-child(5n){animation-delay:1.4s}.heat i:nth-child(7n){animation-delay:2s}
-@keyframes flick{0%,100%{opacity:.08}50%{opacity:.6}}
+@keyframes flick{0%,100%{opacity:.08}50%{opacity:.7}}
 .stockrow{display:flex;justify-content:space-between;align-items:baseline;font-size:11px}
-.stockrow b{font-size:15px;letter-spacing:0;color:var(--fg);font-variant-numeric:tabular-nums}
+.stockrow b{font-size:15px;letter-spacing:0;color:#dff6ff;font-variant-numeric:tabular-nums}
 .stockrow i{font-style:normal;font-size:10px}
 .stockrow i.up{color:#7CFFB2}.stockrow i.down{color:#FF8C8C}
 .nodes{position:relative;flex:1;min-height:0}
-.nodes i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--fg);box-shadow:0 0 6px #ffffff80;font-style:normal;animation:drift 7s ease-in-out infinite}
+.nodes i{position:absolute;width:5px;height:5px;border-radius:50%;background:#9ff0ff;box-shadow:0 0 7px #4fd7ffb0;font-style:normal;animation:drift 7s ease-in-out infinite}
 .nodes i:nth-child(1){top:20%;left:15%;animation-delay:0s}
 .nodes i:nth-child(2){top:60%;left:30%;animation-delay:1.1s}
 .nodes i:nth-child(3){top:30%;left:60%;animation-delay:2.2s}
 .nodes i:nth-child(4){top:75%;left:70%;animation-delay:.6s}
 .nodes i:nth-child(5){top:45%;left:85%;animation-delay:1.7s}
-.nodes svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.nodes svg{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-5px)}}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="flash"></div>
+<div id="scan" aria-hidden="true"></div>
 <div id="cipher" aria-hidden="true"></div>
 <div id="app">
 <div id="left">
@@ -152,17 +166,15 @@ body.dashboard #dash{position:absolute;left:220px;right:0;top:0;bottom:0;display
 <div id="dash" aria-hidden="true">
   <div class="card hero" id="w-resp" aria-live="polite"><b>CHANNEL</b><div id="qtext"></div><div id="atext"></div></div>
   <div class="card w-globe"><b>PLANETARY UPLINK · EARTH</b><div class="globe-wrap">
-    <svg class="earth-globe" viewBox="0 0 320 320" role="img" aria-label="Rotating stylized Earth">
+    <svg class="earth-globe" viewBox="0 0 320 320" role="img" aria-label="Rotating holographic Earth projection">
       <defs>
-        <radialGradient id="earthOcean" cx="34%" cy="27%" r="76%"><stop offset="0" stop-color="#347fa7"/><stop offset=".48" stop-color="#123b61"/><stop offset="1" stop-color="#061426"/></radialGradient>
-        <radialGradient id="earthShade" cx="35%" cy="28%" r="78%"><stop offset=".52" stop-color="#00101d" stop-opacity="0"/><stop offset="1" stop-color="#020711" stop-opacity=".9"/></radialGradient>
-        <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8bbd9b"/><stop offset="1" stop-color="#356e68"/></linearGradient>
+        <radialGradient id="earthGlow" cx="35%" cy="28%" r="78%"><stop offset="0" stop-color="#2fd8ff"/><stop offset="1" stop-color="#2fd8ff" stop-opacity="0"/></radialGradient>
         <clipPath id="earthClip"><circle cx="160" cy="160" r="137"/></clipPath>
-        <filter id="earthGlow"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="blurGlow"><feGaussianBlur stdDeviation="7"/></filter>
       </defs>
-      <circle cx="160" cy="160" r="146" fill="#46b9ff" opacity=".12" filter="url(#earthGlow)"/>
-      <circle cx="160" cy="160" r="138" fill="url(#earthOcean)" stroke="#8edcff" stroke-opacity=".7" stroke-width="1.5"/>
-      <g clip-path="url(#earthClip)">
+      <circle cx="160" cy="160" r="146" fill="url(#earthGlow)" opacity=".22" filter="url(#blurGlow)"/>
+      <circle cx="160" cy="160" r="138" fill="#0a2430" fill-opacity=".35" stroke="#6fe3ff" stroke-opacity=".55" stroke-width="1.2"/>
+      <g clip-path="url(#earthClip)" class="earth-flicker">
         <g class="earth-map">
           <path class="continent" d="M35 82 54 59 82 52 96 62 119 58 134 77 126 93 111 99 105 119 88 128 80 151 64 145 58 124 43 115Z"/>
           <path class="continent" d="M108 151 126 160 137 181 132 205 121 228 115 257 101 242 96 218 87 197 92 174Z"/>
@@ -175,13 +187,12 @@ body.dashboard #dash{position:absolute;left:220px;right:0;top:0;bottom:0;display
             <ellipse cx="160" cy="160" rx="137" ry="47"/><ellipse cx="160" cy="160" rx="137" ry="91"/><path d="M23 160H297"/>
           </g>
         </g>
-        <circle cx="160" cy="160" r="138" fill="url(#earthShade)"/>
-        <path d="M32 125Q160 85 288 125M26 190Q160 232 294 190" fill="none" stroke="#a5e4ff" stroke-opacity=".12"/>
       </g>
-      <circle cx="160" cy="160" r="143" fill="none" stroke="#9fe5ff" stroke-opacity=".55" stroke-width="2"/>
-      <path class="earth-scan" d="M160 18A142 142 0 0 1 302 160" fill="none" stroke="#b4edff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <circle cx="160" cy="160" r="143" fill="none" stroke="#9ff0ff" stroke-opacity=".6" stroke-width="2"/>
+      <circle cx="160" cy="160" r="152" fill="none" stroke="#4fd7ff" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 6"/>
+      <path class="earth-scan" d="M160 18A142 142 0 0 1 302 160" fill="none" stroke="#d6faff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
     </svg>
-    <div class="earth-readout"><span>LAT 40.71° N</span><span>LONG 74.00° W</span><span>ORBITAL VIEW · LIVE RENDER</span></div>
+    <div class="earth-readout"><span>LAT 40.71° N</span><span>LONG 74.00° W</span><span>HOLOGRAPHIC RENDER · LIVE</span></div>
   </div></div>
   <div class="card w-graph"><b>MAIN-THREAD ACTIVITY · BROWSER</b><canvas id="graph"></canvas><small style="font-size:8px;color:var(--dim)">Long-task sampling · browser tab only</small></div>
   <div class="card w-sys">
@@ -215,7 +226,7 @@ body.dashboard #dash{position:absolute;left:220px;right:0;top:0;bottom:0;display
   </ul></div>
   <div class="card w-notes"><b>NEURAL TOPOLOGY · LOCAL</b><div class="nodes">
     <i></i><i></i><i></i><i></i><i></i>
-    <svg><line x1="15%" y1="20%" x2="30%" y2="60%" stroke="#ffffff30"/><line x1="30%" y1="60%" x2="60%" y2="30%" stroke="#ffffff30"/><line x1="60%" y1="30%" x2="70%" y2="75%" stroke="#ffffff30"/><line x1="70%" y1="75%" x2="85%" y2="45%" stroke="#ffffff30"/></svg>
+    <svg><line x1="15%" y1="20%" x2="30%" y2="60%" stroke="#4fd7ff40"/><line x1="30%" y1="60%" x2="60%" y2="30%" stroke="#4fd7ff40"/><line x1="60%" y1="30%" x2="70%" y2="75%" stroke="#4fd7ff40"/><line x1="70%" y1="75%" x2="85%" y2="45%" stroke="#4fd7ff40"/></svg>
   </div></div>
   <div class="card w-news"><b>EVENT STREAM · LOCAL PROCESS</b><div class="ticker-wrap"><div class="ticker">soren runtime — <span>interface initialized</span> · local inference endpoint configured · <span>voice synthesis endpoint configured</span> · telemetry limited to browser runtime · <span>external connectors awaiting authorization</span></div></div></div>
   <div class="card w-github"><b>BUILD MATRIX · S O R E N / CORE</b><div class="heat">
@@ -595,9 +606,9 @@ function tickGraph(now,dt){
   gx.setTransform(DPR,0,0,DPR,0,0); gx.clearRect(0,0,W,H);
   gx.beginPath();
   graphData.forEach((v,i)=>{const x=i/(graphData.length-1)*W, y=H-(v/100)*H; i?gx.lineTo(x,y):gx.moveTo(x,y)});
-  gx.strokeStyle='rgba(244,246,248,.75)'; gx.lineWidth=1.3; gx.stroke();
+  gx.strokeStyle='#8fe3ff'; gx.lineWidth=1.3; gx.stroke();
   gx.lineTo(W,H); gx.lineTo(0,H); gx.closePath();
-  gx.fillStyle='rgba(244,246,248,.06)'; gx.fill();
+  gx.fillStyle='rgba(143,227,255,.08)'; gx.fill();
 }
 function bootDashboard(){
   if(dashBooted) return; dashBooted=true;

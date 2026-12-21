@@ -2,7 +2,7 @@
 # the API keys never leave your computer, and never end up in the page's own code.
 import http.server, json, os, urllib.request, urllib.error
 
-PROVIDER = "groq"  # "groq" (free), "openai" (ChatGPT, cheap but not free), or "anthropic" (Claude, cheap but not free). flip this one word to switch.
+PROVIDER = "anthropic"  # "groq" (free), "openai" (ChatGPT, cheap but not free), or "anthropic" (Claude, cheap but not free). flip this one word to switch.
 SYSTEM = """SOREN — CORE PERSONALITY & BEHAVIORAL DIRECTIVE
 
 1. IDENTITY
@@ -262,7 +262,7 @@ elif PROVIDER == "openai":
 else:
     from anthropic import Anthropic
     client = Anthropic()  # reads ANTHROPIC_API_KEY from the environment
-    MODEL = "claude-haiku-5-5"
+    MODEL = "claude-haiku-4-5"
 
 def ask_brain(history):
     # history is the whole conversation so far: [{"role": "user"/"assistant", "content": "..."}, ...]
@@ -342,7 +342,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         print("soren server:", fmt % args)
-
+                                           
 if __name__ == '__main__':
     port = 8787
     print(f"soren's brain ({PROVIDER}) is listening on http://localhost:{port}  (Ctrl+C to stop)")
