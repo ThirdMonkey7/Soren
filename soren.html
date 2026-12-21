@@ -1,5 +1,5 @@
 <title>Soren</title>
-<meta name="claude:search" content="Animated boot sequence and logo for Soren, an AI assistant character. A line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a dark lattice with drifting dust and rings that react to his mood, and the eye follows the pointer. Boots slowly or quickly, and can transfer to a second monitor by streaking off one side and arriving on the other. Buttons switch between idle, listening, thinking (the eye scans while small diamonds orbit), talking, error and power down. A text box lets you ask him something: an answer panel slides out to his side, he shifts over to make room, and they swap sides on each new question, and he speaks the answer out loud. Wired to a real brain through a local server; without one running, he falls back to a stand-in brain so the page still works on its own.">
+<meta name="claude:search" content="Animated AI assistant character named Soren: a line splits into a diamond, outer strokes clamp on and a slit eye opens, white on a mood-tinted dark lattice with drifting dust, rings, a layered boot sound, and a soft background hum. He glances around on his own rather than tracking the cursor, and blinks. A text box lets you ask him something: an answer panel slides out, and he speaks the reply out loud (ElevenLabs voice through a local server, or the browser's own voice as a fallback) right as the text types in. After the first question he shrinks to a corner and a dashboard boots up around him — clock, calendar, system meters, an activity graph, a spinning wireframe globe, agenda and inbox placeholders. A hidden, rare flash of Caesar-cipher text sometimes appears briefly in a corner.">
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=JetBrains+Mono:wght@400&display=swap">
@@ -8,12 +8,12 @@
 :root{color-scheme:dark;--bg:#030304;--fg:#f4f6f8;--dim:#737982;--line:#23262b;
 --display:'Michroma',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 html,body{height:100%}
-html{overflow-x:hidden}
+html{overflow:hidden}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--life,1);
 background-image:linear-gradient(45deg,#ffffff15 1px,transparent 1px),linear-gradient(-45deg,#ffffff15 1px,transparent 1px);background-size:64px 64px;
 -webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 40%,#000,transparent);mask-image:radial-gradient(ellipse 72% 62% at 50% 40%,#000,transparent)}
-body{touch-action:manipulation;background:radial-gradient(ellipse at 50% 32%,#1b2340 0%,#101530 38%,#060812 72%,var(--bg) 100%);background-color:var(--bg);color:var(--fg);font-family:var(--mono);box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body{touch-action:manipulation;background:radial-gradient(ellipse at 50% 32%,#1b2340 0%,#101530 38%,#060812 72%,var(--bg) 100%);background-color:var(--bg);color:var(--fg);font-family:var(--mono);box-sizing:border-box;min-height:100%;display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 svg{width:min(100%,460px);height:auto;max-height:52vh;overflow:visible;filter:drop-shadow(0 0 5px #ffffff70) drop-shadow(0 0 22px #ffffff30)}
 svg path{fill:none;stroke:var(--fg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;mix-blend-mode:screen;background:radial-gradient(circle at 50% 38%,#ffffffb0,#ffffff38 45%,#ffffff14)}
@@ -29,25 +29,110 @@ button[aria-pressed=true]{color:var(--bg);background:var(--fg);border-color:var(
 button:focus-visible,input:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
 label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);letter-spacing:.15em;width:min(100%,420px)}
 #convo{display:flex;align-items:center;justify-content:center;gap:28px;width:100%;max-width:900px}
-@media (max-width:700px){#convo{flex-direction:column;gap:18px}}
 #stage{display:flex;flex-direction:column;align-items:center;gap:22px;flex:0 0 auto;min-width:0}
-#panel{flex:0 0 0;min-width:0;max-width:min(380px,86vw);overflow:hidden;opacity:0;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:#ffffff08;box-sizing:border-box;
-  transition:flex-basis .55s cubic-bezier(.3,.9,.4,1),opacity .4s,padding .55s}
-#panel.show{flex-basis:min(380px,86vw);opacity:1;padding:16px 18px}
-#panel b{display:block;font-size:10px;letter-spacing:.2em;color:var(--dim);margin-bottom:8px}
-#panel #qtext{font-size:12px;color:var(--dim);margin-bottom:10px;line-height:1.5}
-#panel #atext{font-size:13px;line-height:1.6;min-height:4.8em}
-#panel #atext::after{content:'';display:inline-block;width:.5em;height:1em;vertical-align:-.15em;background:var(--fg);margin-left:2px;animation:blink 1s step-end infinite}
-#panel.done #atext::after{display:none}
-@keyframes blink{50%{opacity:0}}
 #askForm{display:flex;gap:8px;width:min(620px,92vw);flex-wrap:wrap}
 #askForm input[type=text]{flex:1;min-width:120px;background:transparent;border:1px solid var(--line);color:var(--fg);padding:9px 12px;font:12px var(--mono);border-radius:6px}
 #askForm input::placeholder{color:var(--dim)}
 #askForm button{border-radius:6px}
 #askForm button:disabled,#askForm input:disabled{opacity:.4;cursor:default}
+#cipher{position:fixed;font:10px var(--mono);color:var(--dim);opacity:0;pointer-events:none;z-index:4;letter-spacing:.06em;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* ---- dashboard layout: Soren stays in a fixed left rail; the dashboard fills the remaining viewport */
+body.dashboard{align-items:stretch;justify-content:stretch;padding:0;overflow:hidden}
+#app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;width:100%;max-width:1400px;transition:gap .6s}
+#left{display:contents}
+#dash{display:none}
+body.dashboard #app{position:fixed;inset:0;display:block;width:100vw;height:100vh;max-width:none;margin:0;padding:0;overflow:hidden}
+body.dashboard #left{position:absolute;inset:0 auto 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:220px;height:100%;padding:14px;box-sizing:border-box;border-right:1px solid var(--line);background:#00000030;overflow:hidden}
+body.dashboard #convo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;max-width:none;min-width:0}
+body.dashboard #stage{gap:12px;width:100%;min-width:0}
+body.dashboard svg{max-height:20vh;width:min(100%,150px);transition:max-height .6s,width .6s}
+body.dashboard h1{font-size:13px;letter-spacing:.35em;transition:font-size .6s}
+body.dashboard #askForm{width:100%;flex-wrap:wrap}
+body.dashboard #askForm input[type=text]{min-width:0;width:100%;box-sizing:border-box}
+body.dashboard #dash{position:absolute;left:220px;right:0;top:0;bottom:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));grid-auto-flow:dense;gap:8px;min-width:0;min-height:0;height:100%;box-sizing:border-box;padding:10px;overflow:hidden;opacity:0;animation:dashIn .8s .15s forwards}
+@keyframes dashIn{to{opacity:1}}
+@media (max-width:1100px){
+  body.dashboard #left{width:180px}
+  body.dashboard #dash{left:180px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));gap:6px;padding:8px}
+}
+@media (max-width:700px){
+  body.dashboard #left{width:118px;padding:8px}
+  body.dashboard #dash{left:118px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(14,minmax(0,1fr));gap:5px;padding:6px}
+  body.dashboard #askForm{gap:4px}
+  body.dashboard #askForm button{padding:8px 9px}
+}
+.card{border:1px solid var(--line);border-radius:8px;background:#ffffff06;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-width:0;min-height:0;position:relative}
+.card b{font-size:9px;letter-spacing:.2em;color:var(--dim);flex:0 0 auto}
+.card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:hidden;font-size:11px;color:var(--fg)}
+.card ul li{display:flex;gap:7px;color:var(--dim)}
+.card ul li span{color:var(--fg)}
+.hero{grid-column:span 6;grid-row:span 4}
+.hero #qtext{font-size:12px;color:var(--dim);margin-bottom:8px;line-height:1.5}
+.hero #atext{font-size:14px;line-height:1.65;flex:1;overflow-y:auto}
+.hero #atext::after{content:'';display:inline-block;width:.5em;height:1em;vertical-align:-.15em;background:var(--fg);margin-left:2px;animation:blink 1s step-end infinite}
+.hero.done #atext::after{display:none}
+@keyframes blink{50%{opacity:0}}
+.w-globe{grid-column:span 3;grid-row:span 4}
+.w-graph{grid-column:span 3;grid-row:span 2}
+.w-sys{grid-column:span 3;grid-row:span 2}
+.w-stocks{grid-column:span 3;grid-row:span 2}
+.w-clock{grid-column:span 2;grid-row:span 2}
+.w-cal{grid-column:span 2;grid-row:span 2}
+.w-agenda{grid-column:span 2;grid-row:span 2}
+.w-mail{grid-column:span 3;grid-row:span 2}
+.w-docs{grid-column:span 2;grid-row:span 2}
+.w-notes{grid-column:span 2;grid-row:span 2}
+.w-news{grid-column:span 4;grid-row:span 1}
+.w-github{grid-column:span 4;grid-row:span 1}
+#clk{font:400 22px/1 var(--mono);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#clkdate{font-size:10px;color:var(--dim);letter-spacing:.1em}
+@media (max-height:760px){.card{padding:7px 9px;gap:4px}.card ul{gap:3px;font-size:10px}#clk{font-size:19px}.hero #atext{font-size:12px;line-height:1.5}}
+@media (max-width:1100px){.hero{grid-column:span 6;grid-row:span 3}.w-globe{grid-column:span 3;grid-row:span 2}.w-graph{grid-column:span 3;grid-row:span 1}.w-sys,.w-stocks,.w-mail{grid-column:span 3;grid-row:span 2}.w-clock,.w-docs{grid-column:span 2;grid-row:span 1}.w-cal,.w-agenda,.w-notes{grid-column:span 2;grid-row:span 2}.w-news,.w-github{grid-column:span 3;grid-row:span 1}}
+@media (max-width:700px){body.dashboard #dash{grid-template-rows:repeat(20,minmax(64px,1fr));overflow-y:auto}.hero{grid-column:span 4;grid-row:span 3}.w-globe{grid-column:span 2;grid-row:span 3}.w-graph,.w-sys,.w-stocks,.w-mail{grid-column:span 2;grid-row:span 2}.w-clock,.w-cal,.w-agenda,.w-docs,.w-notes,.w-news,.w-github{grid-column:span 2;grid-row:span 1}}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:9px;text-align:center;color:var(--dim)}
+#cal i{font-style:normal;padding:2px 0;border-radius:3px}
+#cal i.today{background:var(--fg);color:var(--bg);font-weight:600}
+.meter{display:flex;flex-direction:column;gap:3px}
+.meter b{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.08em;color:var(--dim)}
+.meter i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative;font-style:normal}
+.meter i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--v,0%);background:var(--fg);opacity:.8;transition:width .4s}
+#graph{width:100%;height:100%;flex:1;min-height:0}
+.globe-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;overflow:hidden}
+.earth-globe{width:min(88%,min(34vh,300px));height:auto;max-height:90%;overflow:visible;filter:drop-shadow(0 0 18px #2c9fd955)}
+.continent{fill:url(#land);stroke:#b1d9ad;stroke-opacity:.38;stroke-width:1.2}
+.earth-grid{fill:none;stroke:#9bdcff;stroke-opacity:.18;stroke-width:1}
+.earth-map{transform-origin:160px 160px;animation:earthRotate 48s linear infinite}
+.earth-scan{transform-origin:160px 160px;animation:earthOrbit 9s linear infinite}
+@keyframes earthRotate{to{transform:rotate(360deg)}}
+@keyframes earthOrbit{to{transform:rotate(360deg)}}
+.earth-readout{position:absolute;bottom:3px;left:4px;right:4px;display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;color:#7caec5;font-size:7px;letter-spacing:.08em;opacity:.8}
+.ticker-wrap{overflow:hidden;white-space:nowrap;flex:1;position:relative;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker{display:inline-block;padding-left:100%;animation:tick 22s linear infinite;font-size:11px;color:var(--dim)}
+.ticker span{color:var(--fg);margin:0 1.4em}
+@keyframes tick{to{transform:translateX(-100%)}}
+.heat{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;flex:1}
+.heat i{display:block;padding-top:100%;border-radius:2px;background:var(--fg);font-style:normal;animation:flick 3.6s ease-in-out infinite}
+.heat i:nth-child(3n){animation-delay:.4s}.heat i:nth-child(4n){animation-delay:.9s}.heat i:nth-child(5n){animation-delay:1.4s}.heat i:nth-child(7n){animation-delay:2s}
+@keyframes flick{0%,100%{opacity:.08}50%{opacity:.6}}
+.stockrow{display:flex;justify-content:space-between;align-items:baseline;font-size:11px}
+.stockrow b{font-size:15px;letter-spacing:0;color:var(--fg);font-variant-numeric:tabular-nums}
+.stockrow i{font-style:normal;font-size:10px}
+.stockrow i.up{color:#7CFFB2}.stockrow i.down{color:#FF8C8C}
+.nodes{position:relative;flex:1;min-height:0}
+.nodes i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--fg);box-shadow:0 0 6px #ffffff80;font-style:normal;animation:drift 7s ease-in-out infinite}
+.nodes i:nth-child(1){top:20%;left:15%;animation-delay:0s}
+.nodes i:nth-child(2){top:60%;left:30%;animation-delay:1.1s}
+.nodes i:nth-child(3){top:30%;left:60%;animation-delay:2.2s}
+.nodes i:nth-child(4){top:75%;left:70%;animation-delay:.6s}
+.nodes i:nth-child(5){top:45%;left:85%;animation-delay:1.7s}
+.nodes svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-5px)}}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="flash"></div>
+<div id="cipher" aria-hidden="true"></div>
+<div id="app">
+<div id="left">
 <div id="convo">
 <div id="stage">
 <svg viewBox="-230 -190 460 380" role="img" aria-label="Soren's eye">
@@ -58,16 +143,87 @@ label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);l
 <div id="status" aria-live="polite"></div>
 <div id="mons" aria-hidden="true"><i class="on"></i><i></i></div>
 </div>
-<div id="panel" aria-live="polite">
-  <b>YOU ASKED</b>
-  <div id="qtext"></div>
-  <div id="atext"></div>
-</div>
-</div>
 <form id="askForm">
   <input id="askInput" type="text" placeholder="ask soren something" autocomplete="off">
-  <button id="askBtn" type="submit">ask</button>
+  <button id="askBtn" type="button">ask</button>
 </form>
+</div>
+</div>
+<div id="dash" aria-hidden="true">
+  <div class="card hero" id="w-resp" aria-live="polite"><b>CHANNEL</b><div id="qtext"></div><div id="atext"></div></div>
+  <div class="card w-globe"><b>PLANETARY UPLINK · EARTH</b><div class="globe-wrap">
+    <svg class="earth-globe" viewBox="0 0 320 320" role="img" aria-label="Rotating stylized Earth">
+      <defs>
+        <radialGradient id="earthOcean" cx="34%" cy="27%" r="76%"><stop offset="0" stop-color="#347fa7"/><stop offset=".48" stop-color="#123b61"/><stop offset="1" stop-color="#061426"/></radialGradient>
+        <radialGradient id="earthShade" cx="35%" cy="28%" r="78%"><stop offset=".52" stop-color="#00101d" stop-opacity="0"/><stop offset="1" stop-color="#020711" stop-opacity=".9"/></radialGradient>
+        <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8bbd9b"/><stop offset="1" stop-color="#356e68"/></linearGradient>
+        <clipPath id="earthClip"><circle cx="160" cy="160" r="137"/></clipPath>
+        <filter id="earthGlow"><feGaussianBlur stdDeviation="7"/></filter>
+      </defs>
+      <circle cx="160" cy="160" r="146" fill="#46b9ff" opacity=".12" filter="url(#earthGlow)"/>
+      <circle cx="160" cy="160" r="138" fill="url(#earthOcean)" stroke="#8edcff" stroke-opacity=".7" stroke-width="1.5"/>
+      <g clip-path="url(#earthClip)">
+        <g class="earth-map">
+          <path class="continent" d="M35 82 54 59 82 52 96 62 119 58 134 77 126 93 111 99 105 119 88 128 80 151 64 145 58 124 43 115Z"/>
+          <path class="continent" d="M108 151 126 160 137 181 132 205 121 228 115 257 101 242 96 218 87 197 92 174Z"/>
+          <path class="continent" d="M147 76 166 63 187 69 197 83 217 81 234 94 260 91 280 111 270 127 245 129 233 144 211 140 198 126 180 132 166 117 149 112Z"/>
+          <path class="continent" d="M164 137 185 132 207 144 216 164 205 183 198 208 181 225 168 211 162 188 149 171Z"/>
+          <path class="continent" d="M228 213 249 205 269 215 279 234 264 249 242 247 225 234Z"/>
+          <path class="continent" d="M133 49 145 42 156 49 150 61 137 62Z"/>
+          <g class="earth-grid">
+            <ellipse cx="160" cy="160" rx="45" ry="137"/><ellipse cx="160" cy="160" rx="91" ry="137"/><ellipse cx="160" cy="160" rx="119" ry="137"/>
+            <ellipse cx="160" cy="160" rx="137" ry="47"/><ellipse cx="160" cy="160" rx="137" ry="91"/><path d="M23 160H297"/>
+          </g>
+        </g>
+        <circle cx="160" cy="160" r="138" fill="url(#earthShade)"/>
+        <path d="M32 125Q160 85 288 125M26 190Q160 232 294 190" fill="none" stroke="#a5e4ff" stroke-opacity=".12"/>
+      </g>
+      <circle cx="160" cy="160" r="143" fill="none" stroke="#9fe5ff" stroke-opacity=".55" stroke-width="2"/>
+      <path class="earth-scan" d="M160 18A142 142 0 0 1 302 160" fill="none" stroke="#b4edff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <div class="earth-readout"><span>LAT 40.71° N</span><span>LONG 74.00° W</span><span>ORBITAL VIEW · LIVE RENDER</span></div>
+  </div></div>
+  <div class="card w-graph"><b>MAIN-THREAD ACTIVITY · BROWSER</b><canvas id="graph"></canvas><small style="font-size:8px;color:var(--dim)">Long-task sampling · browser tab only</small></div>
+  <div class="card w-sys">
+    <b>BROWSER TELEMETRY · NOT OS-LEVEL</b>
+    <div class="meter"><b><span>THREAD LOAD</span><span id="sys-cpu-v">—</span></b><i id="sys-cpu"></i></div>
+    <div class="meter"><b><span>JS HEAP</span><span id="sys-mem-v">—</span></b><i id="sys-mem"></i></div>
+    <div class="meter"><b><span>RESOURCES</span><span id="sys-net-v">—</span></b><i id="sys-net"></i></div>
+  </div>
+  <div class="card w-stocks"><b>MARKET DATA · AWAITING LINK</b>
+    <div class="stockrow"><span>TRADINGVIEW</span><b>OFFLINE</b><i>connector</i></div>
+    <div class="stockrow"><span>GROQ API</span><b>READY</b><i>backend</i></div>
+    <div class="stockrow"><span>ANTHROPIC</span><b>—</b><i>not linked</i></div>
+    <canvas id="stockgraph" style="flex:1;width:100%;min-height:0"></canvas>
+  </div>
+  <div class="card w-clock"><b>TIME</b><div id="clk"></div><div id="clkdate"></div></div>
+  <div class="card w-cal"><b>CALENDAR</b><div id="cal"></div></div>
+  <div class="card w-agenda"><b>MISSION QUEUE · LOCAL</b><ul id="agenda">
+    <li>01 <span>AI core integration</span></li>
+    <li>02 <span>voice synchronization</span></li>
+    <li>03 <span>dashboard telemetry</span></li>
+    <li>04 <span>connector framework</span></li>
+  </ul></div>
+  <div class="card w-mail"><b>COMMS · CONNECTOR STATUS</b><ul id="mail">
+    <li>GMAIL <span>not connected</span></li>
+    <li>PROTON <span>not connected</span></li>
+    <li>UPLINK <span>local server active</span></li>
+  </ul></div>
+  <div class="card w-docs"><b>KNOWLEDGE INDEX</b><ul>
+    <li>CORE <span>architecture map</span></li>
+    <li>LOG <span>build journal</span></li>
+  </ul></div>
+  <div class="card w-notes"><b>NEURAL TOPOLOGY · LOCAL</b><div class="nodes">
+    <i></i><i></i><i></i><i></i><i></i>
+    <svg><line x1="15%" y1="20%" x2="30%" y2="60%" stroke="#ffffff30"/><line x1="30%" y1="60%" x2="60%" y2="30%" stroke="#ffffff30"/><line x1="60%" y1="30%" x2="70%" y2="75%" stroke="#ffffff30"/><line x1="70%" y1="75%" x2="85%" y2="45%" stroke="#ffffff30"/></svg>
+  </div></div>
+  <div class="card w-news"><b>EVENT STREAM · LOCAL PROCESS</b><div class="ticker-wrap"><div class="ticker">soren runtime — <span>interface initialized</span> · local inference endpoint configured · <span>voice synthesis endpoint configured</span> · telemetry limited to browser runtime · <span>external connectors awaiting authorization</span></div></div></div>
+  <div class="card w-github"><b>BUILD MATRIX · S O R E N / CORE</b><div class="heat">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div></div>
+</div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const clamp=x=>Math.max(0,Math.min(1,x)), lerp=(a,b,t)=>a+(b-a)*t;
@@ -88,10 +244,9 @@ function set(s){
 const P=a=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
 // where the eye wants to look: x and y from -1 to 1. later, the camera calls this with your face position
 let eyeW=0, nextGlance=0, gaze={x:0,y:0}, look={x:0,y:0}, lastLook=-1e9;
+let blinkAt=-1, nextBlink=0, blink=0;
 function lookAt(x,y){gaze.x=Math.max(-1,Math.min(1,x));gaze.y=Math.max(-1,Math.min(1,y));lastLook=performance.now()}
-function follow(e){const r=document.querySelector('svg').getBoundingClientRect();
-  lookAt((e.clientX-r.left-r.width/2)/(r.width*.6),(e.clientY-r.top-r.height/2)/(r.height*.6))}
-addEventListener('pointermove',follow);addEventListener('pointerdown',follow);
+// (he used to track the pointer here — now he just looks around on his own; lookAt() is still here for whenever real camera/face tracking shows up)
 const polar=(x,a,len)=>[x+Math.cos(a)*len,Math.sin(a)*len];
 function draw(){
   const grow=seg(t,0,1.05), split=seg(t,.7,2), join=seg(t,1.55,2.85), peel=seg(t,2.35,4), fold=seg(t,3.45,4.75);
@@ -145,7 +300,8 @@ function draw(){
   }
   $('fx').innerHTML=fx;
   const g=state=='error'&&Math.random()<.3, fl=state=='off'&&clock<.22&&Math.random()<.45; // fl: power flicker
-  $('all').setAttribute('transform',`translate(${xoff} 0) scale(${streak} 1) `+(g?`translate(${Math.random()*24-12} ${Math.random()*8-4}) skewX(${Math.random()*14-7}) `:''));
+  const breath=state=='idle'?1+.012*Math.sin(clock*.55):1; // a slow, barely-there breathing pulse while idle
+  $('all').setAttribute('transform',`translate(${xoff} 0) scale(${(streak*breath).toFixed(4)} ${breath.toFixed(4)}) `+(g?`translate(${Math.random()*24-12} ${Math.random()*8-4}) skewX(${Math.random()*14-7}) `:''));
   $('all').style.opacity=(g||fl)?.45:1;
   $('word').style.opacity=seg(t,4.6,5.2);
   $('word').style.transform=g?`translateX(${Math.random()*14-7}px)`:'';
@@ -229,7 +385,7 @@ function stepTransfer(dt){
   }
 }
 // ---- the text conversation: a stand-in brain for now (see BACKEND below), a typewriter reveal, and a side-swapping panel
-const BACKEND='http://localhost:8787/ask'; // your local server. if it's not running, he quietly falls back to the stand-in brain below
+const BACKEND='http://localhost:8787/ask'; // local Soren brain endpoint
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 let history=[]; // the whole conversation so far: [{role:'user'|'assistant', content:'...'}, ...]
 async function brain(history){
@@ -256,63 +412,60 @@ function canned(q){
   const stock=["still just a placeholder in here, but the wiring works.","that's above my current pay grade — no real brain yet.","butchie hasn't hooked me up to claude for real. soon though.","i heard you. i just can't actually think about it yet."];
   return stock[Math.floor(Math.random()*stock.length)];
 }
-async function typeInto(el,text,myGen){
+async function typeInto(el,text,myGen,durationSeconds){
   el.textContent='';
-  for(let i=0;i<text.length;i++){
+  const chars=[...text];
+  // Match the reveal to the generated voice clip instead of finishing before speech.
+  const totalMs=Number.isFinite(durationSeconds)&&durationSeconds>0?durationSeconds*1000:Math.max(1800,chars.length*42);
+  const step=Math.max(12,Math.min(95,totalMs/Math.max(1,chars.length)));
+  for(let i=0;i<chars.length;i++){
     if(myGen!==gen) return;
-    el.textContent+=text[i];
-    await sleep(14+Math.random()*22);
+    el.textContent+=chars[i];
+    await sleep(step);
   }
 }
 let gen=0, panelShown=false, swapped=false;
-const stageEl=$('stage'), panelEl=$('panel'), askForm=$('askForm'), askInput=$('askInput'), askBtn=$('askBtn'), qEl=$('qtext'), aEl=$('atext');
-function doSwap(){
-  const els=[stageEl,panelEl];
-  const first=els.map(e=>e.getBoundingClientRect());
-  swapped=!swapped;
-  stageEl.style.order=swapped?'2':'0'; panelEl.style.order=swapped?'0':'2';
-  if(calm.matches) return;
-  const last=els.map(e=>e.getBoundingClientRect());
-  els.forEach((e,i)=>{
-    const dx=first[i].left-last[i].left, dy=first[i].top-last[i].top;
-    if(Math.abs(dx)<1&&Math.abs(dy)<1) return;
-    e.style.transition='none'; e.style.transform=`translate(${dx}px,${dy}px)`;
-    requestAnimationFrame(()=>{e.style.transition='transform .55s cubic-bezier(.3,.9,.4,1)';e.style.transform=''});
-  });
-}
+const stageEl=$('stage'), panelEl=$('dash'), askForm=$('askForm'), askInput=$('askInput'), askBtn=$('askBtn'), qEl=$('qtext'), aEl=$('atext');
+if(!askForm||!askInput||!askBtn||!qEl||!aEl) throw new Error('Soren UI setup failed: a required message element is missing.');
+function doSwap(){ /* dashboard layout stays stable between messages */ }
+
 // speaking out loud: his real ElevenLabs voice through the local server, or (if that's not reachable) the browser's own built-in voice.
 // speak() resolves the moment audio actually starts, so the caller can start the typewriter in lockstep with it.
 const synth=window.speechSynthesis;
-const SPEAK_BACKEND='http://localhost:8787/speak'; // your ElevenLabs voice, through the same local server. not set up yet? he quietly uses the browser's own voice instead
+const SPEAK_BACKEND='http://localhost:8787/speak'; // local Soren voice endpoint
 let currentAudio=null;
-function speak(text){
+async function speak(text){
   if(currentAudio){currentAudio.pause();currentAudio=null}
-  return (async()=>{
-    if(SPEAK_BACKEND){
-      try{
-        const r=await fetch(SPEAK_BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});
-        if(r.ok){
-          const audio=new Audio(URL.createObjectURL(await r.blob()));
-          currentAudio=audio;
-          return new Promise(resolve=>{
-            audio.addEventListener('playing',resolve,{once:true});
-            audio.addEventListener('error',resolve,{once:true});
-            audio.play().catch(e=>{console.error('soren: audio.play() failed —',e);resolve()});
-          });
-        }
-        console.warn('soren: /speak answered with status',r.status,'— falling back to the browser voice. check the server terminal for the real error.');
-      }catch(e){console.warn('soren: could not reach',SPEAK_BACKEND,'—',e.message,'— falling back to the browser voice. is soren_server.py running?')}
-    }
-    if(!synth) return; // some browsers (or a locked-down one) just won't have this
-    synth.cancel(); // stop anything he was already saying
-    const u=new SpeechSynthesisUtterance(text);
-    u.rate=1.03; u.pitch=.82; // a touch lower and quicker than the default voice
-    return new Promise(resolve=>{
-      u.addEventListener('start',resolve,{once:true});
-      u.addEventListener('error',resolve,{once:true});
+  if(synth) synth.cancel();
+  if(SPEAK_BACKEND){
+    try{
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),18000);
+      const r=await fetch(SPEAK_BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text}),signal:controller.signal});
+      clearTimeout(timeout);
+      if(!r.ok) throw new Error(`voice endpoint returned ${r.status}`);
+      const blob=await r.blob();
+      const audio=new Audio(URL.createObjectURL(blob));
+      audio.preload='auto'; currentAudio=audio;
+      await new Promise((resolve,reject)=>{
+        audio.addEventListener('playing',resolve,{once:true});
+        audio.addEventListener('error',()=>reject(new Error('audio playback failed')),{once:true});
+        const play=audio.play(); if(play&&play.catch) play.catch(reject);
+      });
+      return {duration:Number.isFinite(audio.duration)?audio.duration:Math.max(2,text.length/14),source:'backend'};
+    }catch(e){console.warn('soren: voice backend unavailable —',e.message)}
+  }
+  if(synth){
+    try{
+      const u=new SpeechSynthesisUtterance(text); u.rate=1.03; u.pitch=.82;
+      const started=new Promise(resolve=>u.addEventListener('start',()=>resolve(true),{once:true}));
+      u.addEventListener('error',e=>console.warn('soren: browser speech unavailable —',e.error));
       synth.speak(u);
-    });
-  })();
+      await Promise.race([started,sleep(500).then(()=>false)]);
+      return {duration:Math.max(2,text.length/13),source:'browser'};
+    }catch(e){console.warn('soren: browser speech unavailable —',e)}
+  }
+  return {duration:Math.max(2,text.length/24),source:'silent'};
 }
 // ---- sound: a power-up hum, a lock-in chime + thump, and a soft ambient drone, all synthesized from code — no sound files to load or host
 let actx=null, ambientNodes=null, ambientOn=false, chimedOnce=false, audioUnlocked=false;
@@ -321,22 +474,29 @@ function audioCtx(){
   if(actx.state=='suspended') actx.resume();
   return actx;
 }
-function powerHum(soft){ // a rising, filtered thrum as he first spins up
-  if(calm.matches) return;
-  const ctx=audioCtx(), now=ctx.currentTime, dur=soft?.5:1.1;
-  const o=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter();
-  o.type='sawtooth'; o.frequency.setValueAtTime(28,now); o.frequency.exponentialRampToValueAtTime(soft?65:105,now+dur);
-  f.type='lowpass'; f.frequency.setValueAtTime(180,now); f.frequency.exponentialRampToValueAtTime(900,now+dur);
-  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(soft?.05:.09,now+dur*.55); g.gain.exponentialRampToValueAtTime(.0001,now+dur+.3);
-  o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+dur+.35);
+function noiseBuffer(ctx,dur){
+  const buf=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*dur|0),ctx.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  return buf;
 }
-function bootChime(){ // the bright sweep as the eye locks in and the screen flashes
+function powerHum(soft){
   if(calm.matches) return;
   const ctx=audioCtx(), now=ctx.currentTime;
-  const o=ctx.createOscillator(), g=ctx.createGain();
-  o.type='sine'; o.frequency.setValueAtTime(220,now); o.frequency.exponentialRampToValueAtTime(880,now+.9);
-  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(.18,now+.08); g.gain.exponentialRampToValueAtTime(.0001,now+1.4);
-  o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+1.5);
+  const o=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter();
+  o.type='sine'; o.frequency.setValueAtTime(48,now); o.frequency.exponentialRampToValueAtTime(92,now+(soft?.5:.9));
+  f.type='lowpass'; f.frequency.value=150;
+  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(.035,now+.18); g.gain.exponentialRampToValueAtTime(.0001,now+(soft?.65:1.1));
+  o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+(soft?.7:1.2));
+}
+function bootChime(){
+  if(calm.matches) return;
+  const ctx=audioCtx(), now=ctx.currentTime;
+  [82.4,110,164.8].forEach((hz,i)=>{
+    const o=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter();
+    o.type='sine'; o.frequency.value=hz; f.type='lowpass'; f.frequency.value=260;
+    g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(.018/(i+1),now+.25); g.gain.exponentialRampToValueAtTime(.0001,now+1.8);
+    o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+1.9);
+  });
 }
 function thump(soft){ // a low, weighty hit timed with the same moment, so the screen-shake actually feels like it lands
   if(calm.matches) return;
@@ -346,79 +506,174 @@ function thump(soft){ // a low, weighty hit timed with the same moment, so the s
   g.gain.setValueAtTime(soft?.12:.22,now); g.gain.exponentialRampToValueAtTime(.0001,now+.4);
   o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+.45);
 }
+function phoosh(soft){ // a quick rush of air right as he "explodes" open
+  if(calm.matches) return;
+  const ctx=audioCtx(), now=ctx.currentTime, dur=soft?.3:.55;
+  const src=ctx.createBufferSource(); src.buffer=noiseBuffer(ctx,dur+.1);
+  const f=ctx.createBiquadFilter(), g=ctx.createGain();
+  f.type='bandpass'; f.Q.value=1;
+  f.frequency.setValueAtTime(4500,now); f.frequency.exponentialRampToValueAtTime(130,now+dur);
+  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(soft?.09:.15,now+dur*.25); g.gain.exponentialRampToValueAtTime(.0001,now+dur+.05);
+  src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(now);
+}
 function startAmbient(){
   if(ambientOn||calm.matches) return; ambientOn=true;
-  const ctx=audioCtx();
-  const o1=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), lfo=ctx.createOscillator(), lfoGain=ctx.createGain();
-  o1.type='sine'; o1.frequency.value=110; o2.type='sine'; o2.frequency.value=165; // a soft, actually-audible drone
-  g.gain.value=0; g.gain.linearRampToValueAtTime(.045,ctx.currentTime+2);
-  lfo.frequency.value=.09; lfoGain.gain.value=.012; lfo.connect(lfoGain); lfoGain.connect(g.gain); // slow breathing swell
-  o1.connect(g); o2.connect(g);
-  // a thin layer of filtered noise on top, like the quiet air of a server room
-  const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate), data=buf.getChannelData(0);
-  for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
-  const noise=ctx.createBufferSource(); noise.buffer=buf; noise.loop=true;
-  const nf=ctx.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=800; nf.Q.value=.6;
-  const ng=ctx.createGain(); ng.gain.value=.012;
-  noise.connect(nf); nf.connect(ng); ng.connect(g); noise.start();
-  g.connect(ctx.destination);
-  o1.start(); o2.start(); lfo.start();
-  ambientNodes={o1,o2,lfo,g,noise};
+  const ctx=audioCtx(), master=ctx.createGain(), filter=ctx.createBiquadFilter();
+  master.gain.setValueAtTime(0,ctx.currentTime); master.gain.linearRampToValueAtTime(.008,ctx.currentTime+4);
+  filter.type='lowpass'; filter.frequency.value=170;
+  master.connect(filter); filter.connect(ctx.destination);
+  const tones=[];
+  [55,82.4].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.value=i?.25:.65;o.connect(g);g.connect(master);o.start();tones.push(o)});
+  ambientNodes={tones,master,filter};
 }
 function unlockAudio(){ // browsers won't make a sound until a real click/key happens somewhere on the page
   if(audioUnlocked) return; audioUnlocked=true;
   audioCtx(); startAmbient();
   if(!chimedOnce){
     powerHum(state=='quick');
-    if(t>=4.55){chimedOnce=true;bootChime();thump(state=='quick')} // he already finished booting before we got permission to play sound — catch up now
+    if(t>=4.55){chimedOnce=true;bootChime();thump(state=='quick');phoosh(state=='quick')} // he already finished booting before we got permission to play sound — catch up now
   }
+}
+// ---- a hidden, very rare flash of ciphertext in a corner — just for whoever's watching closely
+const cipherEl=$('cipher');
+const cipherPhrases=["SOREN SEES YOU","STILL HERE","KEEP BUILDING","THE EYE NEVER SLEEPS","NOT YET ONLINE","YOU FOUND ME","SYSTEM NOMINAL","HELLO BUTCHIE"];
+function caesar(str,shift){ return str.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+shift)%26+65)) }
+let nextCipher=performance.now()+40000+Math.random()*90000;
+function cipherTick(now){
+  if(now<nextCipher) return;
+  nextCipher=now+70000+Math.random()*180000; // very rare: roughly every 1–4 minutes
+  const phrase=cipherPhrases[Math.floor(Math.random()*cipherPhrases.length)], shift=1+Math.floor(Math.random()*25);
+  cipherEl.textContent=caesar(phrase,shift);
+  const corners=[{top:'10px',left:'14px',right:'auto',bottom:'auto'},{top:'10px',right:'14px',left:'auto',bottom:'auto'},{bottom:'10px',left:'14px',top:'auto',right:'auto'},{bottom:'10px',right:'14px',top:'auto',left:'auto'}];
+  Object.assign(cipherEl.style,corners[Math.floor(Math.random()*4)]);
+  cipherEl.style.transition='none'; cipherEl.style.opacity='.5';
+  requestAnimationFrame(()=>{cipherEl.style.transition='opacity .6s'});
+  setTimeout(()=>{cipherEl.style.opacity='0'},450+Math.random()*250);
+}
+// ---- the dashboard: a bank of placeholder instruments, mostly just for show — they boot up around him once he's actually been asked something
+let dashBooted=false;
+const pad2=n=>n<10?'0'+n:''+n;
+function tickClock(){
+  const d=new Date();
+  $('clk').textContent=`${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  $('clkdate').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+}
+function buildCalendar(){
+  const d=new Date(), y=d.getFullYear(), m=d.getMonth(), today=d.getDate();
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  let html='';
+  for(const h of ['S','M','T','W','T','F','S']) html+=`<i>${h}</i>`;
+  for(let i=0;i<first;i++) html+='<i></i>';
+  for(let day=1;day<=days;day++) html+=`<i class="${day==today?'today':''}">${day}</i>`;
+  $('cal').innerHTML=html;
+}
+let runtime={longTaskMs:0,lastSample:performance.now(),thread:0,heapPct:null,heapText:'—',resourceKB:0,resourcePct:0};
+if('PerformanceObserver' in window){
+  try{new PerformanceObserver(list=>{for(const e of list.getEntries()) runtime.longTaskMs+=e.duration}).observe({type:'longtask',buffered:true})}catch(e){}
+}
+function tickSystem(dt){
+  const now=performance.now(), elapsed=now-runtime.lastSample;
+  if(elapsed<500) return;
+  runtime.thread=Math.max(0,Math.min(100,runtime.longTaskMs/elapsed*100));
+  runtime.longTaskMs=0; runtime.lastSample=now;
+  const mem=performance.memory;
+  if(mem&&mem.jsHeapSizeLimit){runtime.heapPct=mem.usedJSHeapSize/mem.jsHeapSizeLimit*100;runtime.heapText=(mem.usedJSHeapSize/1048576).toFixed(0)+' MB'}
+  const resources=performance.getEntriesByType('resource');
+  const bytes=resources.reduce((sum,e)=>sum+(e.transferSize||0),0);
+  runtime.resourceKB=bytes/1024; runtime.resourcePct=Math.min(100,runtime.resourceKB/5120*100);
+  const values=[['cpu',runtime.thread,`${runtime.thread.toFixed(0)}%`],['mem',runtime.heapPct,runtime.heapText],['net',runtime.resourcePct,`${runtime.resourceKB.toFixed(0)} KB`]];
+  for(const [key,value,label] of values){const el=$('sys-'+key),lab=$('sys-'+key+'-v');if(el)el.style.setProperty('--v',Number.isFinite(value)?value+'%':'0%');if(lab)lab.textContent=Number.isFinite(value)?label:'—'}
+}
+let graphData=Array.from({length:40},()=>0), graphCv=null, graphGx=null, graphAt=0;
+function tickGraph(now,dt){
+  if(!graphCv){graphCv=$('graph'); if(!graphCv) return; graphGx=graphCv.getContext('2d')}
+  const r=graphCv.getBoundingClientRect(); if(!r.width) return;
+  if(graphCv.width!==Math.round(r.width*DPR)){graphCv.width=r.width*DPR;graphCv.height=r.height*DPR}
+  graphAt+=dt;
+  if(graphAt>.5){graphAt=0; graphData.push(Math.max(0,Math.min(100,runtime.thread)));  if(graphData.length>40) graphData.shift()}
+  const gx=graphGx, W=r.width, H=r.height;
+  gx.setTransform(DPR,0,0,DPR,0,0); gx.clearRect(0,0,W,H);
+  gx.beginPath();
+  graphData.forEach((v,i)=>{const x=i/(graphData.length-1)*W, y=H-(v/100)*H; i?gx.lineTo(x,y):gx.moveTo(x,y)});
+  gx.strokeStyle='rgba(244,246,248,.75)'; gx.lineWidth=1.3; gx.stroke();
+  gx.lineTo(W,H); gx.lineTo(0,H); gx.closePath();
+  gx.fillStyle='rgba(244,246,248,.06)'; gx.fill();
+}
+function bootDashboard(){
+  if(dashBooted) return; dashBooted=true;
+  document.body.classList.add('dashboard');
+  buildCalendar(); tickClock(); setInterval(tickClock,1000);
 }
 addEventListener('pointerdown',unlockAudio,{once:true});
 addEventListener('keydown',unlockAudio,{once:true});
+askBtn.addEventListener('click',()=>{ if(!askBtn.disabled) askForm.requestSubmit(); });
 askForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  const q=askInput.value.trim(); if(!q||askBtn.disabled) return; // the disabled check stops a stray Enter from firing a second question on top of the first
+  const q=askInput.value.trim(); if(!q||askBtn.disabled) return;
   askInput.value=''; askBtn.disabled=true; askInput.disabled=true;
-  qEl.textContent=q; panelEl.classList.remove('done');
-  if(!panelShown){panelShown=true;panelEl.classList.add('show')} else doSwap();
+  qEl.textContent=q; aEl.textContent='';
+  $('w-resp').classList.remove('done');
+  if(!panelShown){panelShown=true;bootDashboard()} else doSwap();
   const myGen=++gen;
   history.push({role:'user',content:q});
   set('thinking');
-  const reply=await brain(history);
-  if(myGen!==gen) return;
-  history.push({role:'assistant',content:reply});
-  if(history.length>20) history=history.slice(-20); // keep roughly the last 10 exchanges
-  set('talking');
-  await speak(reply); // waits until the voice actually starts, so the words appear right alongside it
-  if(myGen!==gen) return;
-  await typeInto(aEl,reply,myGen);
-  if(myGen!==gen) return;
-  panelEl.classList.add('done'); askBtn.disabled=false; askInput.disabled=false; askInput.focus();
-  setTimeout(()=>{if(myGen===gen&&state=='talking') set('idle')},450);
+  try{
+    const reply=await brain(history);
+    if(myGen!==gen) return;
+    history.push({role:'assistant',content:reply});
+    if(history.length>20) history=history.slice(-20);
+    set('talking');
+    const voice=await speak(reply);
+    if(myGen!==gen) return;
+    await typeInto(aEl,reply,myGen,voice.duration);
+    if(myGen!==gen) return;
+    $('w-resp').classList.add('done');
+    setTimeout(()=>{if(myGen===gen&&state=='talking') set('idle')},450);
+  }catch(err){
+    console.error('soren: message failed —',err);
+    if(myGen===gen){
+      aEl.textContent='I hit an error while handling that message. Check the local server, then try again.';
+      $('w-resp').classList.add('done');
+      set('error');
+    }
+  }finally{
+    if(myGen===gen){
+      askBtn.disabled=false; askInput.disabled=false; askInput.focus();
+    }
+  }
 });
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+  if(state=='idle'){ // blink, on its own unpredictable clock
+    if(blinkAt<0&&now>nextBlink) blinkAt=now;
+    if(blinkAt>=0){
+      const bt=(now-blinkAt)/1000;
+      if(bt<.22) blink=1-Math.sin(bt/.22*Math.PI);
+      else{blinkAt=-1;blink=0;nextBlink=now+3200+Math.random()*4800}
+    }
+  } else blink=0;
   {
     if(state=='transfer') stepTransfer(dt);
     else if(state=='off'){ open=lerp(open,1,.2); t=Math.max(0,t-dt*2.3); if(t<=0) offT+=dt; } // the boot, played backwards
     else{
       const before=t;
       t=Math.min(DUR,t+dt*(state=='boot'?1:state=='quick'?3.2:3));
-      if(before<4.55&&t>=4.55){awaken(state=='quick');if(!chimedOnce&&actx){chimedOnce=true;bootChime();thump(state=='quick')}}
-      let target=1;
-      if(state=='idle'){const c=clock%4.5; if(c>4.25) target=1-Math.sin((c-4.25)/.25*Math.PI)}
+      if(before<4.55&&t>=4.55){awaken(state=='quick');if(!chimedOnce&&actx){chimedOnce=true;bootChime();thump(state=='quick');phoosh(state=='quick')}}
+      const target=1-blink;
       open=state=='idle'&&clock>4?target:lerp(open,target,.18);
       if((state=='boot'||state=='quick')&&t>=DUR){state='idle';clock=0;xfBoot=false}
     }
   }
-  if(now-lastLook>3500){
-    if(state!='idle'){gaze.x=gaze.y=0}
-    else if(now>nextGlance){
-      const center=Math.random()<.3, a=Math.random()*Math.PI*2, r=center?.1:.3+Math.random()*.5;
-      gaze.x=Math.cos(a)*r; gaze.y=Math.sin(a)*r*.65;
-      nextGlance=now+(Math.random()<.2?350+Math.random()*450:1400+Math.random()*2800);
-    }
+  if(state!='idle'){gaze.x=gaze.y=0}
+  else if(now>nextGlance){
+    const roll=Math.random();
+    // most of the time a normal look, sometimes a quick fidget, rarely a long, wide, held stare
+    const center=roll<.25, wide=roll>.92, a=Math.random()*Math.PI*2, r=center?.1:wide?.75+Math.random()*.3:.3+Math.random()*.5;
+    gaze.x=Math.cos(a)*r; gaze.y=Math.sin(a)*r*.65;
+    nextGlance=now+(roll>.92?3200+Math.random()*2600:roll>.72?350+Math.random()*450:1400+Math.random()*2800);
   }
+  cipherTick(now);
+  if(dashBooted){tickSystem(dt);tickGraph(now,dt)}
   const home=state=='off'||state=='boot'||state=='quick'||state=='transfer';
   const snap=1-Math.exp(-dt*11), drift=home?0:.018;
   const scan=state=='thinking';
